@@ -1,0 +1,240 @@
+/* WinUI 3 / Fluent Design 2 shared surface utilities.
+   All custom pages use these tokens so they adapt to light/dark automatically. */
+
+.fluent-page {
+  position: absolute;
+  inset: 0;
+  padding: 24px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow: auto;
+  box-sizing: border-box;
+}
+.fluent-page.wide {
+  padding: 24px 40px 40px;
+}
+
+.fluent-title {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 36px;
+  color: var(--text-primary);
+  margin: 0;
+}
+.fluent-subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.fluent-section-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 12px;
+}
+
+.fluent-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.fluent-toolbar .search {
+  width: 280px;
+}
+
+.fluent-grid {
+  display: grid;
+  gap: 16px;
+}
+.fluent-grid.cards {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.fluent-grid.stats {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.fluent-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-stroke);
+  border-radius: 8px;
+  padding: 18px;
+  box-shadow: var(--ControlElevationBorderBrush) 0 0 0 inset;
+  transition: background-color var(--fast-duration) linear,
+    border-color var(--fast-duration) linear,
+    transform var(--fast-duration) var(--fast-out-slow-in);
+}
+.fluent-card.interactive {
+  cursor: pointer;
+}
+.fluent-card.interactive:hover {
+  background: var(--card-bg-secondary);
+  transform: translateY(-2px);
+}
+.fluent-card .card-icon {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+.fluent-card .card-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.fluent-card .card-value {
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 4px;
+  line-height: 1.1;
+}
+.fluent-card .card-hint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 6px;
+}
+
+.fluent-chip {
+  border: 1px solid var(--card-stroke);
+  background: var(--subtle-secondary);
+  color: var(--text-primary);
+  border-radius: 12px;
+  padding: 3px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color var(--fast-duration) linear,
+    color var(--fast-duration) linear, border-color var(--fast-duration) linear;
+}
+.fluent-chip:hover {
+  background: var(--subtle-tertiary);
+}
+.fluent-chip.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.fluent-badge {
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: var(--subtle-secondary);
+  color: var(--text-secondary);
+}
+.fluent-badge.online {
+  background: var(--SystemFillColorSuccessBackgroundBrush);
+  color: var(--SystemFillColorSuccessBrush);
+}
+.fluent-badge.offline {
+  background: var(--SystemFillColorCriticalBackgroundBrush);
+  color: var(--SystemFillColorCriticalBrush);
+}
+.fluent-badge.unknown {
+  background: var(--subtle-secondary);
+  color: var(--text-secondary);
+}
+
+.fluent-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--dialog-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 24px;
+}
+.fluent-modal {
+  background: var(--dialog-background);
+  border: 1px solid var(--flyout-border);
+  border-radius: 8px;
+  padding: 22px;
+  width: 440px;
+  max-width: 92vw;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 32px 64px rgba(0, 0, 0, 0.28);
+}
+.fluent-modal.small {
+  width: 380px;
+}
+.fluent-form {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fluent-form label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+.fluent-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+.fluent-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.fluent-note {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.fluent-err {
+  color: var(--SystemFillColorCriticalBrush);
+}
+
+.fluent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fluent-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-stroke);
+  border-radius: 8px;
+  padding: 10px 14px;
+  transition: background-color var(--fast-duration) linear;
+}
+.fluent-list-item:hover {
+  background: var(--card-bg-secondary);
+}
+.fluent-list-item .li-icon {
+  font-size: 18px;
+}
+.fluent-list-item .li-main {
+  flex: 1;
+  min-width: 0;
+}
+.fluent-list-item .li-title {
+  font-size: 14px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fluent-list-item .li-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.fluent-code {
+  max-height: 220px;
+  overflow: auto;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  white-space: pre-wrap;
+}

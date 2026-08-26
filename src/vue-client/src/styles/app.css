@@ -1,0 +1,53 @@
+@charset "utf-8";
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --app-font: 'JetBrains Mono', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system,
+    'Microsoft YaHei', 'Segoe Fluent Icons', 'Segoe MDL2 Assets', sans-serif;
+  /* 供 WinUIonWeb 组件解析图标字形 (PUA 字符回退到 Fluent 图标字体) */
+  --ContentControlThemeFontFamily: 'Segoe UI Variable', 'Segoe UI', system-ui,
+    'Microsoft YaHei', 'Segoe Fluent Icons', 'Segoe MDL2 Assets', sans-serif;
+}
+
+html, body, #app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--app-font);
+}
+
+/* 英文 / 数字 / 特殊符号使用 JetBrains Mono, 中文回退到雅黑 */
+.win-nav,
+.win-content,
+.win-flyout,
+.win-dialog,
+input,
+textarea,
+select,
+button,
+.mono {
+  font-family: var(--app-font);
+}
+
+/* 功能性图标(汉堡/返回/角标等)使用 Fluent 图标字体;
+   菜单项图标已改为 <img>, 不再依赖 emoji 字体 */
+.win-nav .icon {
+  font-family: 'Segoe Fluent Icons', 'Segoe MDL2 Assets', 'Segoe UI Symbol', sans-serif;
+}

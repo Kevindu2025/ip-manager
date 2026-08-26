@@ -1,0 +1,17 @@
+node_modules/
+dist/
+uploads/*
+!uploads/.gitkeep
+.env
+*.log
+.api-key
+pkg/
+tmp-plugin-sig/
+.main.pid
+*.tgz
+*.deb
+.keys/*
+!.keys/signing-key.pub
+plugins/git-manager/backend/signing-key.enc
+signing-worker/.wrangler/
+*.bak/

@@ -1,0 +1,53 @@
+{
+  "name": "ip-manager",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Internal network IP Manager with Fluent Design 2 UI",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "ts-node src/server/server.ts",
+    "dev:client": "vite",
+    "build": "tsc -p tsconfig.server.json && node -e \"fs.cpSync('src/server/lib','dist/server/lib',{recursive:true})\" && vite build",
+    "start": "node dist/server/server.js",
+    "typecheck": "tsc --noEmit -p tsconfig.server.json && tsc --noEmit -p tsconfig.client.json"
+  },
+  "dependencies": {
+    "@fluentui/react-components": "^9.54.0",
+    "@fluentui/react-icons": "^2.0.239",
+    "@novnc/novnc": "^1.4.0",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "express": "^4.18.2",
+    "express-rate-limit": "^8.5.2",
+    "multer": "^1.4.5-lts.1",
+    "pg": "^8.11.3",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-is": "^19.2.7",
+    "react-router-dom": "^6.22.0",
+    "recharts": "^3.8.1",
+    "scheduler": "^0.27.0",
+    "ssh2": "^1.15.0",
+    "uuid": "^9.0.0",
+    "ws": "^8.16.0",
+    "xterm": "^5.3.0",
+    "xterm-addon-fit": "^0.8.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/multer": "^1.4.11",
+    "@types/node": "^20.11.0",
+    "@types/pg": "^8.10.9",
+    "@types/react": "^18.2.48",
+    "@types/react-dom": "^18.2.18",
+    "@types/ssh2": "^1.11.19",
+    "@types/uuid": "^9.0.7",
+    "@types/ws": "^8.5.10",
+    "@vitejs/plugin-react": "^4.2.1",
+    "concurrently": "^8.2.2",
+    "copyfiles": "^2.4.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3",
+    "vite": "^8.0.16"
+  }
+}
