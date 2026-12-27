@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<script>!function(){try{var d=localStorage.getItem('ipm-dark');if(d==='true'){document.documentElement.classList.add('dark')}window.addEventListener('message',function(e){if(e.data&&e.data.type==='theme'){document.documentElement.classList.toggle('dark',e.data.isDark)}});window.parent.postMessage({type:'theme-request'},'*')}catch(e){}}()</script>
+<script src="/ipm-token-safe.js"></script>
+<title>RAGFlow</title>
+<style>
+:root {
+  --bg: #f5f5f5; --bg-bar: #fff; --text: #1a1a1a; --text-secondary: #616161;
+  --border: #d1d1d1; --accent: #0078d4; --ok: #107c10; --warn: #ff8c00; --bad: #d13438;
+  --shadow: 0 1px 6px rgba(0,0,0,0.08);
+}
+html.dark {
+  --bg: #1b1b1f; --bg-bar: #2b2b2f; --text: #e0e0e0; --text-secondary: #a0a0a0;
+  --border: #4b4b4f; --accent: #60a8ff; --ok: #6ccb6c; --warn: #ffb347; --bad: #ff7878;
+  --shadow: 0 1px 6px rgba(0,0,0,0.3);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  font-family: 'Segoe UI Variable','Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--text); font-size: 14px;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.bar {
+  display: flex; align-items: center; gap: 10px; padding: 8px 14px;
+  background: var(--bg-bar); border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow); z-index: 10; flex: none;
+}
+.bar .title { font-weight: 600; font-size: 14px; margin-right: 4px; }
+.badge {
+  display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px;
+  border: 1px solid var(--border); color: var(--text-secondary); max-width: 300px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.badge.up { color: var(--ok); border-color: var(--ok); }
+.badge.down { color: var(--bad); border-color: var(--bad); }
+.badge.pending { color: var(--warn); border-color: var(--warn); }
+.bar .spacer { flex: 1; }
+button {
+  padding: 4px 12px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg-bar); color: var(--text); cursor: pointer; font-size: 12px;
+  transition: all .15s;
+}
+button:hover { border-color: var(--accent); color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary:hover { background: #106ebe; }
+iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+#errorBox {
+  flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 40px; text-align: center; color: var(--text-secondary);
+}
+#errorBox .err-title { font-size: 16px; font-weight: 600; color: var(--bad); }
+#errorBox code { font-size: 12px; color: var(--text-secondary); word-break: break-all; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="title">RAGFlow</span>
+  <span id="connBadge" class="badge pending">连接检测中…</span>
+  <span class="spacer"></span>
+  <button id="btnReload">⟳ 刷新</button>
+  <button id="btnOpen">↗ 新窗口打开</button>
+</div>
+<iframe id="frame" src="about:blank" allow="clipboard-read; clipboard-write"></iframe>
+<div id="errorBox">
+  <div class="err-title">无法加载 RAGFlow 嵌入页面</div>
+  <div id="errDetail"></div>
+  <button id="btnOpen2" class="primary">在新窗口打开 RAGFlow</button>
+</div>
+
+<script>
+const EMBED_PORT = 8888;
+
+function getSessionToken() {
+  try { return window.IPM_TOKEN_SAFE ? window.IPM_TOKEN_SAFE.getSession() : (localStorage.getItem('ipm-session') || ''); } catch { return ''; }
+}
+function getToken() {
+  try { return window.IPM_TOKEN_SAFE ? window.IPM_TOKEN_SAFE.getToken() : (getSessionToken() || localStorage.getItem('ipm-api-key') || ''); } catch { return ''; }
+}
+
+function embedBase() {
+  const host = window.location.hostname || '127.0.0.1';
+  return 'http://' + host + ':' + EMBED_PORT;
+}
+
+function showError(msg) {
+  const frame = document.getElementById('frame');
+  const box = document.getElementById('errorBox');
+  frame.style.display = 'none';
+  box.style.display = 'flex';
+  document.getElementById('errDetail').innerHTML = '<code>' + escapeHtml(msg) + '</code>';
+}
+
+function hideError() {
+  const frame = document.getElementById('frame');
+  const box = document.getElementById('errorBox');
+  box.style.display = 'none';
+  frame.style.display = 'block';
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+async function bootstrap() {
+  const token = getToken();
+  const base = embedBase();
+  if (!token) {
+    showError('未获取到登录令牌。请先在主应用登录后重试。');
+    return;
+  }
+  try {
+    const res = await fetch(base + '/enter?t=' + encodeURIComponent(token), {
+      method: 'GET',
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('登录引导失败 (HTTP ' + res.status + ')');
+    document.getElementById('frame').src = base + '/';
+  } catch (e) {
+    showError('无法连接嵌入服务: ' + (e && e.message ? e.message : e));
+  }
+}
+
+function openNewTab() {
+  const token = getToken();
+  window.open(embedBase() + '/enter?t=' + encodeURIComponent(token), '_blank');
+  setTimeout(() => {
+    window.open(embedBase() + '/', '_blank');
+  }, 300);
+}
+
+async function loadConnection() {
+  const badge = document.getElementById('connBadge');
+  const token = getToken();
+  try {
+    const res = await fetch('/api/v1/ragflow/connection', {
+      headers: token ? { Authorization: 'Bearer ' + token } : {},
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.data && data.data.connected) {
+      badge.textContent = '✓ 已自动登录';
+      badge.className = 'badge up';
+    } else {
+      badge.textContent = '未连接';
+      badge.className = 'badge down';
+    }
+  } catch (e) {
+    badge.textContent = '未连接';
+    badge.className = 'badge down';
+  }
+}
+
+document.getElementById('btnReload').addEventListener('click', () => {
+  bootstrap();
+});
+document.getElementById('btnOpen').addEventListener('click', openNewTab);
+document.getElementById('btnOpen2').addEventListener('click', openNewTab);
+
+bootstrap();
+loadConnection();
+</script>
+</body>
+</html>

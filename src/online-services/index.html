@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Online-Services · 项目门面</title>
+<style>
+  :root {
+    --bg: #0f1217; --panel: #181b22; --panel-2: #1f232c; --border: #2a2f3a;
+    --text: #e6e8ec; --muted: #9aa1ab; --accent: #6aa6ff;
+    --good: #6ccb5f; --warn: #f7b955; --bad: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; font-size: 14px; line-height: 1.6; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre { font-family: ui-monospace, "Consolas", monospace; font-size: 13px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 16px 32px; border-bottom: 1px solid var(--border); background: var(--panel); position: sticky; top: 0; z-index: 5; }
+  header .brand { font-weight: 700; font-size: 18px; }
+  header nav a { margin-left: 18px; color: var(--text); }
+  header nav a:hover { color: var(--accent); }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px; }
+  .hero { background: linear-gradient(135deg, #1b2230, #0f1217); border: 1px solid var(--border); border-radius: 12px; padding: 40px 32px; text-align: center; }
+  .hero h1 { margin: 0 0 10px; font-size: 32px; }
+  .hero p { margin: 0 0 18px; color: var(--muted); }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 22px 24px; margin: 18px 0; }
+  .card h2 { margin: 0 0 12px; font-size: 20px; }
+  .card h3 { margin: 16px 0 8px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .tile { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .tile .v { font-size: 22px; font-weight: 700; }
+  .tile .l { color: var(--muted); font-size: 12px; }
+  pre { background: #000; color: #d4d4d4; padding: 12px 14px; border-radius: 6px; overflow-x: auto; }
+  .btn { display: inline-block; background: var(--accent); color: #0b1220; padding: 8px 16px; border-radius: 6px; font-weight: 600; }
+  .btn.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .muted { color: var(--muted); }
+  footer { text-align: center; color: var(--muted); padding: 32px; font-size: 12px; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; background: var(--panel-2); border: 1px solid var(--border); }
+  .toc { background: var(--panel-2); border-radius: 8px; padding: 14px 18px; }
+  .toc a { display: block; padding: 4px 0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Online-Services</div>
+  <nav>
+    <a href="#features">功能</a>
+    <a href="#quickstart">快速开始</a>
+    <a href="#api">API 速览</a>
+    <a href="#deploy">部署</a>
+    <a href="#security">安全</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>线上服务平台</h1>
+    <p>证书管理 · 系统更新 · 用户反馈 · 用量统计 · 网络代理 — 一站式,纯 HTML/CSS/JS,本服务即本项目官网</p>
+    <p>
+      <a class="btn" href="#quickstart">立即启动</a>
+      <a class="btn secondary" href="#api">查看 API</a>
+    </p>
+    <p class="muted">
+      <span class="badge">GPL-3.0</span>
+      <span class="badge">Node ≥ 20</span>
+      <span class="badge">SQLite · 0 配置</span>
+    </p>
+  </section>
+
+  <section id="features" class="card">
+    <h2>功能</h2>
+    <div class="grid">
+      <div class="tile"><div class="l">证书管理</div><div class="v">多 SID + 强密码</div><p class="muted">RSA-PSS-SHA384, 每张证书拥有独立 SID 与 ≥12 位强密码, 签名需双因素校验。私钥加密存放, 公钥公开可查。</p></div>
+      <div class="tile"><div class="l">系统更新</div><div class="v">多通道</div><p class="muted">stable / beta / nightly 三通道版本检查, 客户端 GET /api/update/check 拉取元数据。</p></div>
+      <div class="tile"><div class="l">用户反馈</div><div class="v">匿名 / 来源</div><p class="muted">POST /api/feedback 无需登录, 可附带来源、联系信息、上下文 metadata。</p></div>
+      <div class="tile"><div class="l">用量统计</div><div class="v">全量埋点</div><p class="muted">每次调用自动写入, 30 天聚合 + 按日趋势 + 按事件分布, 后台 GET /api/admin/usage。</p></div>
+      <div class="tile"><div class="l">网络代理</div><div class="v">令牌 + URL</div><p class="muted">受限网络场景下, 凭令牌由服务端代为请求外部 URL, 5 MiB / 15 s / 拒绝私网 + loopback + IP 直连。</p></div>
+      <div class="tile"><div class="l">官网 / 控制台</div><div class="v">同站部署</div><p class="muted">本服务即为官网(/, /docs.html, /proxy.html, /cert.html) 与管理后台(/admin.html), 一套进程全包。</p></div>
+    </div>
+  </section>
+
+  <section id="quickstart" class="card">
+    <h2>快速开始</h2>
+    <h3>1. 安装并启动</h3>
+<pre><code>cd src/online-services
+npm install
+OS_ADMIN_PASSWORD='StrongPass!2026' node server.mjs
+# 默认监听 http://0.0.0.0:8095  (端口用 OS_PORT 调整)</code></pre>
+
+    <h3>2. 登录后台</h3>
+<pre><code>curl -X POST http://localhost:8095/api/admin/login \
+  -H 'content-type: application/json' \
+  -d '{"username":"admin","password":"StrongPass!2026"}'
+# → { "token": "...", "username": "admin", "role": "admin" }</code></pre>
+
+    <h3>3. 创建一张签名证书</h3>
+<pre><code>TOKEN=刚才返回的token
+
+curl -X POST http://localhost:8095/api/cert \
+  -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{
+    "label":   "ip-manager-update-signer",
+    "password": "AbCdEfGh!2026-Xyz",
+    "scopes":   "sign"
+  }'
+# → { "sid": "sid_xxxxxxxxxxxxxxxx", "algo": "RSA-PSS-SHA384", "publicJwk": {...} }</code></pre>
+
+    <h3>4. 任意时刻签一段负载</h3>
+<pre><code>curl -X POST http://localhost:8095/api/cert/sign \
+  -H 'content-type: application/json' \
+  -d '{
+    "sid":      "sid_xxxxxxxxxxxxxxxx",
+    "password":  "AbCdEfGh!2026-Xyz",
+    "payload":   {"version":"1.0.0","channel":"":"stable"}
+  }'
+# → { "sid":"sid_...","algo":"RSA-PSS-SHA384","payload":...,"signature":"<base64>" }</code></pre>
+  </section>
+
+  <section id="api" class="card">
+    <h2>API 速览</h2>
+    <table>
+      <tr><th>方法</th><th>路径</th><th>鉴权</th><th>说明</th></tr>
+      <tr><td>GET</td><td><code>/healthz</code></td><td>公开</td><td>健康检查</td></tr>
+      <tr><td>GET</td><td><code>/api/info</code></td><td>公开</td><td>服务元数据</td></tr>
+      <tr><td>POST</td><td><code>/api/admin/login</code></td><td>公开</td><td>管理员登录获取 Bearer token</td></tr>
+      <tr><td>POST</td><td><code>/api/cert</code></td><td>Bearer</td><td>创建证书(label + 强密码)</td></tr>
+      <tr><td>GET</td><td><code>/api/cert/:sid/public</code></td><td>公开</td><td>获取公钥 JWK</td></tr>
+      <tr><td>POST</td><td><code>/api/cert/sign</code></td><td>SID+密码</td><td>签名(RSA-PSS-SHA384)</td></tr>
+      <tr><td>POST</td><td><code>/api/cert/verify</code></td><td>公开</td><td>验证签名</td></tr>
+      <tr><td>POST</td><td><code>/api/cert/status</code></td><td>Bearer</td><td>启用/停用/吊销</td></tr>
+      <tr><td>GET</td><td><code>/api/update/check</code></td><td>公开</td><td>客户端更新检查</td></tr>
+      <tr><td>POST</td><td><code>/api/admin/update</code></td><td>Bearer</td><td>发布新版本</td></tr>
+      <tr><td>POST</td><td><code>/api/feedback</code></td><td>公开</td><td>提交反馈</td></tr>
+      <tr><td>GET</td><td><code>/api/admin/feedback</code></td><td>Bearer</td><td>查看反馈</td></tr>
+      <tr><td>GET</td><td><code>/api/admin/usage</code></td><td>Bearer</td><td>用量统计</td></tr>
+      <tr><td>POST</td><td><code>/api/proxy</code></td><td>令牌</td><td>受限网络代理</td></tr>
+      <tr><td>POST</td><td><code>/api/proxy/admin/token</code></td><td>Bearer</td><td>签发代理令牌</td></tr>
+    </table>
+    <p class="muted" style="margin-top:14px">完整说明: <code>/docs.html</code>(在运行后的服务上)</p>
+  </section>
+
+  <section id="deploy" class="card">
+    <h2>部署</h2>
+    <h3>systemd 单元示例</h3>
+<pre><code>[Unit]
+Description=Online-Services
+After=network.target
+
+[Service]
+Type=simple
+User=ip-services
+WorkingDirectory=/opt/online-services
+Environment=OS_PORT=8095
+Environment=OS_ADMIN_PASSWORD=StrongPass!2026
+ExecStart=/usr/bin/node /opt/online-services/server.mjs
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+
+    <h3>与 ip-manager 集成的关键点</h3>
+    <p class="muted">现有的 <code>scripts/sign-dist.js</code> 与 <code>scripts/sign-plugins-inplace.js</code> 都内嵌私钥。如需切到本服务统一签名, 改为调用 <code>POST /api/cert/sign</code>(需 SID+密码), 并从本服务下发签名结果。私钥集中存放后, 风险面更可控, 审计链更完整。</p>
+  </section>
+
+  <section id="security" class="card">
+    <h2>安全策略</h2>
+    <ul>
+      <li>管理员密码 bcrypt(cost 12); ≥12 位强密码强制要求</li>
+      <li>管理员 Bearer token = HMAC-SHA256 + 8h 过期; 多实例部署需固定 <code>OS_SECRET</code></li>
+      <li>代理令牌 = <code>crypto.randomBytes(24)</code>; 每令牌独立过期与调用上限</li>
+      <li>签名私钥常驻服务端, 仅在 SID+密码双因素通过时加载到内存</li>
+      <li>网络代理拒绝私网 / loopback / IP 直连, 单响应 ≤5 MiB, 单请求 15 s 超时, ≤5 次重定向</li>
+      <li>所有调用自动埋点, 异常事件可追溯</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <span class="muted">Online-Services · self-hosted · GPL-3.0</span><br />
+  <span class="muted">本 <code>index.html</code> 为项目门面, 可在浏览器中直接打开, 与运行后服务的控制台共用同一份品牌与 API 约定。</span>
+</footer>
+</body>
+</html>

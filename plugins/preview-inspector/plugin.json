@@ -1,0 +1,8 @@
+{
+  "name": "preview-inspector",
+  "version": "0.1.0",
+  "displayName": "文件查看器",
+  "description": "插件预览示例：在隔离沙箱窗口中查看任意文件的二进制/十六进制内容。演示 previewExtensions 预览扩展名机制。",
+  "previewExtensions": [".bin", ".dat", ".raw", ".psd", ".efi", ".iso", ".img", ".rom", ".dmp"],
+  "previewEntry": "preview/index.html"
+}

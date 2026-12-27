@@ -1,0 +1,19 @@
+{
+  "name": "online-services",
+  "version": "1.0.0",
+  "description": "证书 / 系统更新 / 用户反馈 / 用量统计 / 网络代理服务 + 项目官网",
+  "main": "server.mjs",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "seed": "node scripts/seed.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.0.3",
+    "express": "^5.2.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

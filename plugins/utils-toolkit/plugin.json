@@ -1,0 +1,14 @@
+{
+  "name": "utils-toolkit",
+  "version": "1.0.1",
+  "displayName": "实用工具箱",
+  "description": "字符映射、字符编码、签名工具、自签名证书、进制计算器、翻译等实用工具集",
+  "menuItem": {
+    "label": "实用工具箱",
+    "icon": "🧰",
+    "path": "/plugin/utils-toolkit"
+  },
+  "backendEntry": "backend/index.js",
+  "hasFrontend": true,
+  "frontendEntry": "frontend/index.html"
+}

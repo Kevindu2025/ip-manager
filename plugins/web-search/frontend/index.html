@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<script>!function(){try{var d=localStorage.getItem('ipm-dark');if(d==='true'){document.documentElement.classList.add('dark')}window.addEventListener('message',function(e){if(e.data&&e.data.type==='theme'){document.documentElement.classList.toggle('dark',e.data.isDark)}});window.parent.postMessage({type:'theme-request'},'*')}catch(e){}}()</script>
+<script src="/ipm-token-safe.js"></script>
+<title>网页搜索</title>
+<style>
+:root {
+  --bg: #f5f5f5; --bg-card: #fff; --bg-input: #fff; --bg-hover: #f3f2f1;
+  --text: #1a1a1a; --text-secondary: #616161; --text-tertiary: #999;
+  --border: #d1d1d1; --accent: #0078d4; --accent-hover: #106ebe;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --radius: 8px;
+}
+html.dark {
+  --bg: #1b1b1f; --bg-card: #2b2b2f; --bg-input: #3b3b3f;
+  --bg-hover: #3b3b3f; --text: #e0e0e0; --text-secondary: #a0a0a0;
+  --text-tertiary: #707070; --border: #4b4b4f; --accent: #60a8ff;
+  --accent-hover: #4090e0; --shadow: 0 2px 12px rgba(0,0,0,0.3);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI Variable','Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px;
+  transition: background .2s, color .2s;
+}
+html, body { height: 100%; overflow: hidden; }
+.container { max-width: 900px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; height: 100vh; transition: max-width .3s; }
+.container.searching { max-width: 100%; padding: 12px 20px; height: 100vh; }
+.container.searching h1,
+.container.searching .subtitle,
+.container.searching .shortcuts { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+.container.searching .search-section { display: flex; gap: 8px; align-items: center; flex-direction: row; margin-bottom: 0; }
+.container.searching .engine-selector { margin-bottom: 0; flex-wrap: nowrap; }
+.container.searching .engine-btn { padding: 4px 10px; font-size: 12px; }
+.container.searching .search-row { flex: 1; }
+.container.searching .search-row input { padding: 8px 12px; font-size: 14px; }
+.container.searching .search-row button { padding: 8px 16px; font-size: 14px; }
+.container.searching .results-section { margin-top: 8px; }
+h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; text-align: center; }
+.subtitle { color: var(--text-secondary); text-align: center; font-size: 13px; margin-bottom: 16px; }
+.search-section { flex-shrink: 0; }
+.engine-selector { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; justify-content: center; }
+.engine-btn {
+  padding: 6px 16px; border: 1.5px solid var(--border); border-radius: 20px;
+  background: var(--bg-card); cursor: pointer; font-size: 13px; transition: all .15s;
+  color: var(--text-secondary);
+}
+.engine-btn:hover { border-color: var(--accent); color: var(--accent); }
+.engine-btn.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+.search-row { display: flex; gap: 0; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.search-row input {
+  flex: 1; padding: 12px 16px; border: 1.5px solid var(--border); border-right: none;
+  border-radius: var(--radius) 0 0 var(--radius); font-size: 15px; outline: none;
+  background: var(--bg-input); color: var(--text); transition: border-color .2s;
+}
+.search-row input:focus { border-color: var(--accent); }
+.search-row button {
+  padding: 12px 24px; background: var(--accent); color: #fff; border: none;
+  border-radius: 0 var(--radius) var(--radius) 0; font-size: 15px; cursor: pointer;
+  font-weight: 500; transition: background .15s; white-space: nowrap;
+}
+.search-row button:hover { background: var(--accent-hover); }
+.shortcuts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+.shortcut-btn {
+  padding: 5px 12px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg-card); cursor: pointer; font-size: 12px; color: var(--text-secondary);
+  transition: all .15s;
+}
+.shortcut-btn:hover { border-color: var(--accent); color: var(--accent); }
+.results-section { flex: 1; margin-top: 16px; min-height: 0; display: flex; flex-direction: column; }
+.container.searching .results-section { margin-top: 8px; flex: 1; min-height: 0; }
+.result-toolbar {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+  font-size: 12px; color: var(--text-secondary); flex-shrink: 0;
+}
+.result-toolbar a { color: var(--accent); text-decoration: none; }
+.result-toolbar a:hover { text-decoration: underline; }
+#resultFrame {
+  flex: 1; width: 100%; border: 1px solid var(--border); border-radius: var(--radius);
+  background: #fff; min-height: 0; height: auto;
+}
+html.dark #resultFrame { background: #1b1b1f; }
+#resultList { flex: 1; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 4px 2px; }
+.result-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; }
+.result-item a.result-title { color: var(--accent); font-size: 15px; font-weight: 600; text-decoration: none; display: block; }
+.result-item a.result-title:hover { text-decoration: underline; }
+.result-item .result-url { color: var(--text-tertiary); font-size: 11px; word-break: break-all; margin: 2px 0 6px; }
+.result-item .result-snippet { color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
+.result-item .result-engine { display: inline-block; margin-top: 6px; font-size: 10px; color: var(--text-tertiary); }
+#resultList .result-empty { text-align: center; color: var(--text-tertiary); padding: 40px 0; font-size: 13px; }
+#resultFrame.loading { opacity: 0.5; }
+.placeholder {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 2px dashed var(--border); border-radius: var(--radius);
+  color: var(--text-tertiary); font-size: 14px; gap: 8px;
+}
+footer { text-align: center; font-size: 11px; color: var(--text-tertiary); padding: 8px 0; flex-shrink: 0; }
+</style>
+</head>
+<body style="background:var(--bg);color:var(--text)">
+<div class="container">
+  <h1>网页搜索</h1>
+  <p class="subtitle">选择搜索引擎，输入关键词 — 结果内嵌显示</p>
+
+  <div class="search-section">
+    <div class="engine-selector" id="engines"></div>
+    <form class="search-row" id="searchForm">
+      <input type="text" id="searchInput" placeholder="输入搜索关键词..." autofocus>
+      <button type="submit">搜索</button>
+    </form>
+    <div class="shortcuts" id="shortcuts"></div>
+  </div>
+
+  <div class="results-section" id="resultsSection">
+    <div class="result-toolbar" id="resultToolbar" style="display:none;">
+      <span id="resultStatus"></span>
+      <a href="#" id="openNewTab" target="_blank" rel="noopener">在新标签页打开 ↗</a>
+    </div>
+    <iframe id="resultFrame" sandbox="allow-same-origin allow-scripts allow-forms allow-popups" style="display:none;"></iframe>
+    <div id="resultList" style="display:none;"></div>
+    <div class="placeholder" id="placeholder">
+      <div style="font-size:48px;line-height:1;">🔍</div>
+      <div>在上方输入关键词开始搜索</div>
+    </div>
+  </div>
+
+  <footer>搜索结果通过服务端代理加载，部分站点可能显示异常</footer>
+</div>
+
+<script>
+// ===== API Token Management =====
+function storedToken(){try{return window.IPM_TOKEN_SAFE?window.IPM_TOKEN_SAFE.getToken():localStorage.getItem('ipm-api-key')||'';}catch{return '';}}
+function storeKey(k){try{if(window.IPM_TOKEN_SAFE){window.IPM_TOKEN_SAFE.setApiKey(k);return;}if(k)localStorage.setItem('ipm-api-key',k);else localStorage.removeItem('ipm-api-key');}catch{}}
+function askApiKey(){
+  return new Promise(resolve=>{
+    const mask=document.createElement('div');
+    mask.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center;';
+    const box=document.createElement('div');
+    box.style.cssText='background:var(--bg-card,#fff);color:var(--text,#1a1a1a);padding:24px;border-radius:8px;width:min(420px,90vw);box-shadow:0 8px 32px rgba(0,0,0,.3);';
+    box.innerHTML='<h3 style="margin:0 0 10px;font-size:16px;">需要 API 令牌</h3>'+
+      '<p style="font-size:13px;margin:0 0 12px;color:var(--text-secondary,#616161);">此插件需要访问主服务 API。请在主应用「系统管理 → API 令牌」中创建一个<b>读写权限</b>的令牌并粘贴到下方(令牌仅保存在本浏览器)。</p>'+
+      '<input id="ipm-key-input" type="password" placeholder="粘贴 API 令牌" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border,#d1d1d1);border-radius:4px;font-size:14px;background:var(--bg-input,#fff);color:var(--text,#1a1a1a);"/>'+
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">'+
+      '<button id="ipm-key-cancel" style="padding:6px 14px;border:1px solid var(--border,#d1d1d1);background:transparent;border-radius:4px;cursor:pointer;color:var(--text,#1a1a1a);">取消</button>'+
+      '<button id="ipm-key-save" style="padding:6px 14px;border:none;background:var(--accent,#0078d4);color:#fff;border-radius:4px;cursor:pointer;">保存并继续</button></div>';
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+    const inp=box.querySelector('#ipm-key-input');
+    const finish=(v)=>{mask.remove();resolve(v);};
+    box.querySelector('#ipm-key-save').addEventListener('click',()=>{const v=inp.value.trim();if(!v){inp.focus();return;}storeKey(v);finish(v);});
+    box.querySelector('#ipm-key-cancel').addEventListener('click',()=>finish(''));
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('#ipm-key-save').click();});
+    setTimeout(()=>inp.focus(),50);
+  });
+}
+function ensureApiKey(){
+  const t=storedToken();
+  if(t)return Promise.resolve(t);
+  return askApiKey();
+}
+const ENGINES = [
+  { id:'searxng',    name:'SearXNG',      json:true },
+  { id:'bing',      name:'Bing',         url: q => `https://www.bing.com/search?q=${encodeURIComponent(q)}` },
+  { id:'google',    name:'Google',       url: q => `https://www.google.com/search?q=${encodeURIComponent(q)}` },
+  { id:'duckduckgo',name:'DuckDuckGo',   url: q => `https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}` },
+  { id:'baidu',     name:'百度',         url: q => `https://www.baidu.com/s?wd=${encodeURIComponent(q)}` },
+  { id:'sogou',     name:'搜狗',         url: q => `https://www.sogou.com/web?query=${encodeURIComponent(q)}` },
+  { id:'360',       name:'360 搜索',     url: q => `https://www.so.com/s?q=${encodeURIComponent(q)}` },
+];
+const SHORTCUTS = [
+  { label:'SQL 教程',   q:'SQL tutorial' },{ label:'React 文档', q:'React' },
+  { label:'TypeScript', q:'TypeScript' },{ label:'Node.js',    q:'Node.js' },
+  { label:'Docker',     q:'Docker' },{ label:'Git',          q:'Git' },
+];
+const savedEngine = localStorage.getItem('ws_engine')||'searxng';
+let currentEngine = savedEngine;
+let lastQuery = '';
+
+function renderEngines() {
+  const el = document.getElementById('engines');
+  el.innerHTML = ENGINES.map(e =>
+    `<button class="engine-btn${e.id===currentEngine?' active':''}" data-id="${e.id}">${e.name}</button>`
+  ).join('');
+  el.querySelectorAll('.engine-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentEngine = btn.dataset.id;
+      localStorage.setItem('ws_engine', currentEngine);
+      renderEngines();
+    });
+  });
+}
+
+function renderShortcuts() {
+  const el = document.getElementById('shortcuts');
+  el.innerHTML = SHORTCUTS.map((s,i) =>
+    `<button class="shortcut-btn" data-idx="${i}">${s.label}</button>`
+  ).join('');
+  el.querySelectorAll('.shortcut-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('searchInput').value = SHORTCUTS[parseInt(btn.dataset.idx)].q;
+      doSearch(SHORTCUTS[parseInt(btn.dataset.idx)].q);
+    });
+  });
+}
+
+async function doSearch(query) {
+  if (!query.trim()) return;
+  const t = await ensureApiKey();
+  if (!t) return;
+  lastQuery = query;
+  const engine = ENGINES.find(e => e.id === currentEngine) || ENGINES[0];
+  let searchUrl = engine.json ? '' : engine.url(query.trim());
+
+  const frame = document.getElementById('resultFrame');
+  const list = document.getElementById('resultList');
+  const placeholder = document.getElementById('placeholder');
+  const toolbar = document.getElementById('resultToolbar');
+  const status = document.getElementById('resultStatus');
+  const newTab = document.getElementById('openNewTab');
+  const container = document.querySelector('.container');
+
+  // Switch to full-page results mode
+  container.classList.add('searching');
+
+  placeholder.style.display = 'none';
+  toolbar.style.display = 'flex';
+  status.textContent = `正在搜索 ${engine.name}...`;
+  newTab.href = engine.json ? '/plugin/web-search' : searchUrl;
+
+  if (engine.json) {
+    frame.style.display = 'none';
+    frame.src = 'about:blank';
+    list.style.display = 'flex';
+    list.innerHTML = '<div class="result-empty">正在搜索…</div>';
+    try {
+      const resp = await fetch(`/api/web-search/searxng?q=${encodeURIComponent(query.trim())}&t=${encodeURIComponent(t)}`);
+      const body = await resp.json();
+      if (!resp.ok || body.code !== 200) throw new Error(body.message || 'SearXNG 请求失败');
+      const results = body.data.results || [];
+      if (!results.length) {
+        list.innerHTML = '<div class="result-empty">未找到结果</div>';
+        status.textContent = `✓ ${engine.name}: 无结果`;
+        return;
+      }
+      list.innerHTML = results.map(r => `
+        <div class="result-item">
+          <a class="result-title" href="${escapeAttr(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title)}</a>
+          <div class="result-url">${escapeHtml(r.url)}</div>
+          <div class="result-snippet">${escapeHtml(r.content)}</div>
+          <span class="result-engine">${escapeHtml(r.engine)}</span>
+        </div>
+      `).join('');
+      status.textContent = `✓ ${engine.name}: ${results.length} 条结果`;
+    } catch (err) {
+      list.innerHTML = `<div class="result-empty">✗ ${escapeHtml(err.message)}</div>`;
+      status.textContent = '✗ 加载失败';
+    }
+    return;
+  }
+
+  // Use proxy for DuckDuckGo (html version works well), direct for others
+  const proxyUrl = `/api/web-search/proxy?url=${encodeURIComponent(searchUrl)}&t=${encodeURIComponent(t)}`;
+
+  list.style.display = 'none';
+  frame.style.display = 'block';
+  frame.classList.add('loading');
+  frame.src = proxyUrl;
+
+  frame.onload = () => {
+    frame.classList.remove('loading');
+    status.textContent = `✓ ${engine.name} 搜索结果`;
+  };
+  frame.onerror = () => {
+    frame.classList.remove('loading');
+    status.textContent = '✗ 加载失败，请在新标签页中打开';
+  };
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+function escapeAttr(s) {
+  return escapeHtml(s).replace(/"/g, '&quot;');
+}
+
+document.getElementById('searchForm').addEventListener('submit', e => {
+  e.preventDefault();
+  doSearch(document.getElementById('searchInput').value);
+});
+
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSearch(e.target.value);
+});
+
+renderEngines();
+renderShortcuts();
+ensureApiKey();
+</script>
+</body>
+</html>

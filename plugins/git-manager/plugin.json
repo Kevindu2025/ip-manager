@@ -1,0 +1,14 @@
+{
+  "name": "git-manager",
+  "version": "2.1.4",
+  "displayName": "Git 版本管理",
+  "description": "GitLab EE 中转与版本管理：内嵌 GitLab 自动登录、仓库浏览、clone/pull/push、deb 快速打包、代码签名工具",
+  "menuItem": {
+    "label": "Git 版本管理",
+    "icon": "🔀",
+    "path": "/plugin/git-manager"
+  },
+  "backendEntry": "backend/index.js",
+  "hasFrontend": true,
+  "frontendEntry": "frontend/index.html"
+}

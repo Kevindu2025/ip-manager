@@ -1,0 +1,15 @@
+{
+  "name": "web-search",
+  "version": "1.0.2",
+  "displayName": "网页搜索",
+  "description": "快捷搜索工具栏，支持 SearXNG、Bing、Google、DuckDuckGo、百度等多搜索引擎",
+  "menuItem": {
+    "label": "网页搜索",
+    "icon": "🔍",
+    "path": "/plugin/web-search"
+  },
+  "backendEntry": "backend/index.js",
+  "publicRoutes": ["/api/web-search/proxy", "/api/web-search/searxng"],
+  "hasFrontend": true,
+  "frontendEntry": "frontend/index.html"
+}

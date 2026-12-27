@@ -1,0 +1,14 @@
+{
+  "name": "dns",
+  "version": "0.1.0",
+  "displayName": "DNS 域名管理",
+  "description": "DNS 域名管理插件：dnsmasq 自定义解析、nginx 域名反代、上游 DNS 配置",
+  "menuItem": {
+    "label": "DNS 域名",
+    "icon": "🌐",
+    "path": "/plugin/dns"
+  },
+  "backendEntry": "backend/index.js",
+  "hasFrontend": true,
+  "frontendEntry": "frontend/index.html"
+}

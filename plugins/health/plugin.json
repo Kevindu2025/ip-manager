@@ -1,0 +1,14 @@
+{
+  "name": "health",
+  "version": "0.1.0",
+  "displayName": "健康检查",
+  "description": "系统健康检查与运维：磁盘/S.M.A.R.T/内存/组件/容器健康度、fail2ban、ufw、SSH 端口、更新提醒",
+  "menuItem": {
+    "label": "健康检查",
+    "icon": "🩺",
+    "path": "/plugin/health"
+  },
+  "backendEntry": "backend/index.js",
+  "hasFrontend": true,
+  "frontendEntry": "frontend/index.html"
+}

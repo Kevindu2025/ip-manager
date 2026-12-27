@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<script>!function(){try{var d=localStorage.getItem('ipm-dark');if(d==='true'){document.documentElement.classList.add('dark')}window.addEventListener('message',function(e){if(e.data&&e.data.type==='theme'){document.documentElement.classList.toggle('dark',e.data.isDark)}});window.parent.postMessage({type:'theme-request'},'*')}catch(e){}}()</script>
+<script src="/ipm-token-safe.js"></script>
+<title>健康检查</title>
+<style>
+:root {
+  --bg: #f5f5f5; --bg-card: #fff; --bg-input: #fff; --bg-hover: #f3f2f1;
+  --text: #1a1a1a; --text-secondary: #616161; --text-tertiary: #999;
+  --border: #d1d1d1; --accent: #0078d4; --accent-hover: #106ebe;
+  --danger: #d13438; --success: #0f7b0f; --warn: #b45a00;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08); --radius: 8px;
+}
+html.dark {
+  --bg: #1b1b1f; --bg-card: #2b2b2f; --bg-input: #3b3b3f;
+  --bg-hover: #3b3b3f; --text: #e0e0e0; --text-secondary: #a0a0a0;
+  --text-tertiary: #707070; --border: #4b4b4f; --accent: #60a8ff;
+  --accent-hover: #4090e0; --danger: #ff7b72; --success: #7bc86c; --warn: #e2a03f;
+  --shadow: 0 2px 12px rgba(0,0,0,0.3);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI Variable','Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px;
+  transition: background .2s, color .2s;
+}
+.container { max-width: 1080px; margin: 0 auto; padding: 24px 20px 40px; }
+h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+.subtitle { color: var(--text-secondary); font-size: 13px; margin-bottom: 20px; }
+.card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.card h2 { font-size: 15px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.card h2 .right { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+.score-wrap { text-align: center; padding: 8px 0 4px; }
+.score-ring { position: relative; width: 180px; height: 180px; margin: 0 auto; }
+.score-ring svg { transform: rotate(-90deg); }
+.score-ring .score-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.score-ring .score-num { font-size: 42px; font-weight: 700; }
+.score-ring .score-label { font-size: 12px; color: var(--text-tertiary); }
+.score-sub { margin-top: 10px; font-size: 13px; color: var(--text-secondary); }
+.score-sub .bad { color: var(--danger); font-weight: 600; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; border: 1px solid var(--border); color: var(--text-secondary); }
+.badge.ok { color: var(--success); border-color: var(--success); }
+.badge.bad { color: var(--danger); border-color: var(--danger); }
+.badge.warn { color: var(--warn); border-color: var(--warn); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.tab-btn { padding: 7px 16px; border: 1.5px solid var(--border); border-radius: 20px; background: var(--bg-card); color: var(--text-secondary); cursor: pointer; font-size: 13px; transition: all .15s; }
+.tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+.tab-btn.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
+th { color: var(--text-secondary); font-weight: 500; white-space: nowrap; }
+tr:hover td { background: var(--bg-hover); }
+.del-btn { padding: 3px 10px; border: 1px solid var(--danger); color: var(--danger); background: transparent; border-radius: 4px; cursor: pointer; font-size: 12px; }
+.del-btn:hover { background: var(--danger); color: #fff; }
+.ok-btn { padding: 3px 10px; border: 1px solid var(--success); color: var(--success); background: transparent; border-radius: 4px; cursor: pointer; font-size: 12px; }
+.ok-btn:hover { background: var(--success); color: #fff; }
+.btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all .15s; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+input[type=text], input[type=number] { padding: 7px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-input); color: var(--text); font-size: 13px; outline: none; }
+input:focus { border-color: var(--accent); }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.metric { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+.metric .label { font-size: 12px; color: var(--text-tertiary); margin-bottom: 6px; }
+.metric .value { font-size: 20px; font-weight: 600; }
+.metric .sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+.metric.warn { border-color: var(--warn); }
+.metric.bad { border-color: var(--danger); }
+.mini-bar { height: 6px; background: var(--bg-hover); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.mini-bar > div { height: 100%; border-radius: 3px; transition: width .4s; }
+.mono { font-family: Consolas, 'Courier New', monospace; }
+.hint { font-size: 12px; color: var(--text-tertiary); margin-top: 8px; line-height: 1.5; }
+.op-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.msg { font-size: 12px; margin-top: 6px; }
+.msg.ok { color: var(--success); }
+.msg.err { color: var(--danger); }
+#pkgSearch { width: 220px; }
+.pager { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--text-secondary); }
+.update-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; font-size: 13px; }
+.update-item .pkg { font-weight: 600; }
+.update-item .ver { color: var(--text-secondary); font-size: 12px; margin-left: 8px; }
+.empty { text-align: center; color: var(--text-tertiary); padding: 30px 0; font-size: 13px; }
+#compTable td:first-child { width: 200px; }
+</style>
+</head>
+<body style="background:var(--bg);color:var(--text)">
+<div class="container">
+  <h1>健康检查</h1>
+  <p class="subtitle">系统健康度综合评分与运维管理</p>
+
+  <div class="card" style="margin-bottom:12px;">
+    <div class="row-between">
+      <div class="score-wrap">
+        <div class="score-ring">
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            <circle cx="90" cy="90" r="78" fill="none" stroke="var(--bg-hover)" stroke-width="12"/>
+            <circle id="scoreArc" cx="90" cy="90" r="78" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="490" stroke-dashoffset="490"/>
+          </svg>
+          <div class="score-text">
+            <div class="score-num" id="scoreNum">--</div>
+            <div class="score-label">健康度 / 100</div>
+          </div>
+        </div>
+        <div class="score-sub" id="scoreSub">正在检测…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="overview">概览</button>
+    <button class="tab-btn" data-tab="fail2ban">fail2ban</button>
+    <button class="tab-btn" data-tab="packages">软件包</button>
+    <button class="tab-btn" data-tab="ufw">防火墙 ufw</button>
+    <button class="tab-btn" data-tab="ssh">SSH 端口</button>
+    <button class="tab-btn" data-tab="updates">更新提醒</button>
+  </div>
+
+  <div class="tab-pane active" id="pane-overview">
+    <div class="card">
+      <h2>磁盘空间 <span class="right"><button class="btn btn-ghost" id="refreshDisk" style="padding:4px 12px;">刷新</button></span></h2>
+      <div id="diskList" class="metrics"></div>
+    </div>
+    <div class="card">
+      <h2>S.M.A.R.T <span class="right" id="smartBadge"></span></h2>
+      <table><thead><tr><th>设备</th><th>状态</th></tr></thead><tbody id="smartList"></tbody></table>
+    </div>
+    <div class="card">
+      <h2>服务组件 <span class="right" id="compBadge"></span></h2>
+      <table><thead><tr><th>组件</th><th>状态</th></tr></thead><tbody id="compList"></tbody></table>
+    </div>
+    <div class="card">
+      <h2>Docker 容器 <span class="right" id="contBadge"></span></h2>
+      <table><thead><tr><th>容器</th><th>状态</th></tr></thead><tbody id="contList"></tbody></table>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="pane-fail2ban">
+    <div class="card">
+      <h2>fail2ban <span class="right"><button class="btn btn-ghost" id="refreshF2b" style="padding:4px 12px;">刷新</button></span></h2>
+      <div class="op-row">
+        <input type="text" id="f2bIpInput" placeholder="手动封禁 IP, 如 1.2.3.4">
+        <button class="btn btn-primary" id="f2bBanBtn" style="padding:8px 14px;">封禁 IP</button>
+      </div>
+      <div class="msg" id="f2bMsg"></div>
+      <div id="f2bList"></div>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="pane-packages">
+    <div class="card">
+      <h2>已安装软件包 <span class="right"><span id="pkgCount" class="hint" style="margin:0;"></span></span></h2>
+      <div class="op-row">
+        <input type="text" id="pkgSearch" placeholder="搜索包名…">
+        <button class="btn btn-ghost" id="pkgSearchBtn" style="padding:6px 14px;">搜索</button>
+        <button class="btn btn-ghost" id="pkgRefreshBtn" style="padding:6px 14px;">刷新</button>
+      </div>
+      <table><thead><tr><th>包名</th><th>版本</th></tr></thead><tbody id="pkgList"></tbody></table>
+      <div class="pager">
+        <button class="btn btn-ghost" id="pkgPrev" style="padding:4px 12px;">上一页</button>
+        <span id="pkgPageInfo"></span>
+        <button class="btn btn-ghost" id="pkgNext" style="padding:4px 12px;">下一页</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="pane-ufw">
+    <div class="card">
+      <h2>防火墙 ufw <span class="right"><span id="ufwState" class="badge"></span></span></h2>
+      <div class="op-row">
+        <button class="btn btn-primary" id="ufwEnableBtn">启用 ufw</button>
+        <span style="width:8px"></span>
+        <select id="ufwDirInput" style="padding:7px 10px;border:1px solid var(--border);border-radius:4px;background:var(--bg-input);color:var(--text);font-size:13px;">
+          <option value="in">入站</option>
+          <option value="out">出站</option>
+        </select>
+        <input type="text" id="ufwRuleInput" placeholder="规则, 如 3000/tcp 或 443/tcp">
+        <button class="btn btn-ghost" id="ufwAllowBtn" style="padding:8px 14px;">放行</button>
+      </div>
+      <div class="op-row" style="gap:8px;margin-top:6px;">
+        <span style="font-size:13px;">默认策略:</span>
+        <span style="font-size:13px;">入站</span>
+        <select id="ufwDefIn" style="padding:6px 10px;border:1px solid var(--border);border-radius:4px;background:var(--bg-input);color:var(--text);font-size:13px;">
+          <option value="deny">拒绝</option>
+          <option value="allow">允许</option>
+          <option value="reject">回绝</option>
+        </select>
+        <span style="font-size:13px;">出站</span>
+        <select id="ufwDefOut" style="padding:6px 10px;border:1px solid var(--border);border-radius:4px;background:var(--bg-input);color:var(--text);font-size:13px;">
+          <option value="allow">允许</option>
+          <option value="deny">拒绝</option>
+          <option value="reject">回绝</option>
+        </select>
+        <button class="btn btn-ghost" id="ufwDefBtn" style="padding:8px 14px;">应用默认策略</button>
+      </div>
+      <div class="msg" id="ufwMsg"></div>
+      <table><thead><tr><th>编号</th><th>规则</th></tr></thead><tbody id="ufwList"></tbody></table>
+      <div class="hint" id="ufwHint"></div>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="pane-ssh">
+    <div class="card">
+      <h2>SSH 端口</h2>
+      <div class="op-row">
+        <span style="font-size:13px;">当前端口:</span>
+        <b class="mono" id="sshCurrent" style="font-size:16px;">--</b>
+      </div>
+      <div class="op-row">
+        <input type="number" id="sshPortInput" min="1" max="65535" value="5223" style="width:120px;">
+        <button class="btn btn-primary" id="sshApplyBtn">修改端口</button>
+      </div>
+      <div class="msg" id="sshMsg"></div>
+      <div class="hint">修改后将立即生效(reload sshd)。请确保新端口已放行(防火墙/ufw)再断开当前连接。</div>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="pane-updates">
+    <div class="card">
+      <h2>更新提醒 <span class="right"><button class="btn btn-ghost" id="updateCheckBtn" style="padding:4px 12px;">立即检查</button></span></h2>
+      <div class="msg" id="updateMsg"></div>
+      <div id="updateApt"></div>
+      <div class="hint" id="updateHint"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== API Token Management =====
+function storedToken(){try{return window.IPM_TOKEN_SAFE?window.IPM_TOKEN_SAFE.getToken():localStorage.getItem('ipm-api-key')||'';}catch{return '';}}
+function storeKey(k){try{if(window.IPM_TOKEN_SAFE){window.IPM_TOKEN_SAFE.setApiKey(k);return;}if(k)localStorage.setItem('ipm-api-key',k);else localStorage.removeItem('ipm-api-key');}catch{}}
+function askApiKey(){
+  return new Promise(resolve=>{
+    const mask=document.createElement('div');
+    mask.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center;';
+    const box=document.createElement('div');
+    box.style.cssText='background:var(--bg-card,#fff);color:var(--text,#1a1a1a);padding:24px;border-radius:8px;width:min(420px,90vw);box-shadow:0 8px 32px rgba(0,0,0,.3);';
+    box.innerHTML='<h3 style="margin:0 0 10px;font-size:16px;">需要 API 令牌</h3>'+
+      '<p style="font-size:13px;margin:0 0 12px;color:var(--text-secondary,#616161);">此插件需要访问主服务 API。请在主应用「系统管理 → API 令牌」中创建一个<b>读写权限</b>的令牌并粘贴到下方(令牌仅保存在本浏览器)。</p>'+
+      '<input id="ipm-key-input" type="password" placeholder="粘贴 API 令牌" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border,#d1d1d1);border-radius:4px;font-size:14px;background:var(--bg-input,#fff);color:var(--text,#1a1a1a);"/>'+
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">'+
+      '<button id="ipm-key-cancel" style="padding:6px 14px;border:1px solid var(--border,#d1d1d1);background:transparent;border-radius:4px;cursor:pointer;color:var(--text,#1a1a1a);">取消</button>'+
+      '<button id="ipm-key-save" style="padding:6px 14px;border:none;background:var(--accent,#0078d4);color:#fff;border-radius:4px;cursor:pointer;">保存并继续</button></div>';
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+    const inp=box.querySelector('#ipm-key-input');
+    const finish=(v)=>{mask.remove();resolve(v);};
+    box.querySelector('#ipm-key-save').addEventListener('click',()=>{const v=inp.value.trim();if(!v){inp.focus();return;}storeKey(v);finish(v);});
+    box.querySelector('#ipm-key-cancel').addEventListener('click',()=>finish(''));
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('#ipm-key-save').click();});
+    setTimeout(()=>inp.focus(),50);
+  });
+}
+function ensureApiKey(){
+  const t=storedToken();
+  if(t)return Promise.resolve(t);
+  return askApiKey();
+}
+async function api(path, opts={}){
+  const t=await ensureApiKey();
+  if(!t) throw new Error('未提供 API 令牌');
+  const resp=await fetch(path, {...opts, headers:{...(opts.headers||{}), 'Authorization':'Bearer '+t}});
+  let body=null;
+  try{ body=await resp.json(); }catch{}
+  if(!resp.ok || !body || body.code!==200){
+    if(resp.status===401 && body && body.code===401){
+      storeKey('');
+      return api(path, opts);
+    }
+    throw new Error((body&&body.message)||('HTTP '+resp.status));
+  }
+  return body.data;
+}
+function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const $=id=>document.getElementById(id);
+
+// ===== Tabs =====
+$('tabs').addEventListener('click',e=>{
+  const btn=e.target.closest('.tab-btn');
+  if(!btn)return;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b===btn));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.toggle('active',p.id==='pane-'+btn.dataset.tab));
+});
+
+// ===== Overview =====
+function setScore(score){
+  const arc=$('scoreArc');
+  const num=$('scoreNum');
+  num.textContent=score;
+  arc.style.strokeDashoffset=490-(490*score/100);
+  arc.style.stroke=score>=80?'var(--success)':score>=60?'var(--warn)':'var(--danger)';
+  $('scoreSub').innerHTML = score>=80?'系统状态良好':score>=60?'系统状态一般,注意以下问题':'系统存在严重问题';
+}
+function renderDisk(disk){
+  const el=$('diskList');
+  if(!disk.mounts.length){el.innerHTML='<div class="empty">无法获取磁盘信息</div>';return;}
+  el.innerHTML=disk.mounts.map(m=>{
+    const pct=parseInt(m.usePct,10)||0;
+    const cls=pct>=90?'bad':pct>=75?'warn':'';
+    const color=pct>=90?'var(--danger)':pct>=75?'var(--warn)':'var(--success)';
+    return `<div class="metric ${cls}">
+      <div class="label">${escapeHtml(m.mount)} <span class="mono" style="font-size:11px;">${escapeHtml(m.fs)}</span></div>
+      <div class="value">${pct}%</div>
+      <div class="sub">${escapeHtml(m.used)} / ${escapeHtml(m.size)} · 可用 ${escapeHtml(m.avail)}</div>
+      <div class="mini-bar"><div style="width:${pct}%;background:${color};"></div></div>
+    </div>`;
+  }).join('');
+}
+function renderMemory(mem){
+  if(!mem.totalMb)return;
+  const el=$('diskList');
+  const pct=mem.pctUsed;
+  const cls=pct>=90?'bad':pct>=75?'warn':'';
+  const color=pct>=90?'var(--danger)':pct>=75?'var(--warn)':'var(--success)';
+  el.insertAdjacentHTML('beforeend',`<div class="metric ${cls}">
+    <div class="label">内存 (RAM)</div>
+    <div class="value">${pct}%</div>
+    <div class="sub">${mem.usedMb} MB / ${mem.totalMb} MB · 可用 ${mem.availableMb} MB</div>
+    <div class="mini-bar"><div style="width:${pct}%;background:${color};"></div></div>
+  </div>`);
+}
+function renderSmart(smart){
+  const badge=$('smartBadge');
+  if(!smart.devices.length){
+    badge.innerHTML='<span class="badge bad">无 S.M.A.R.T 设备</span>';
+    $('smartList').innerHTML='<tr><td colspan="2" class="empty">未检测到支持 S.M.A.R.T 的磁盘</td></tr>';
+    return;
+  }
+  const allOk=smart.devices.every(d=>d.passed);
+  badge.innerHTML=`<span class="badge ${allOk?'ok':'bad'}">${allOk?'全部健康':'有异常'}</span>`;
+  $('smartList').innerHTML=smart.devices.map(d=>`<tr><td class="mono">${escapeHtml(d.device)}</td><td><span class="badge ${d.passed?'ok':'bad'}">${d.passed?'PASSED':'FAILED'}</span> <span class="hint" style="margin:0;">${escapeHtml(d.detail)}</span></td></tr>`).join('');
+}
+function renderComponents(components){
+  const up=components.filter(c=>c.up).length;
+  const badge=$('compBadge');
+  badge.innerHTML=`<span class="badge ${up===components.length?'ok':up>0?'warn':'bad'}">${up}/${components.length} 在线</span>`;
+  $('compList').innerHTML=components.map(c=>`<tr><td>${escapeHtml(c.name)}</td><td><span class="badge ${c.up?'ok':'bad'}">${c.up?'运行中':'离线'}</span></td></tr>`).join('');
+}
+function renderContainers(containers){
+  const up=containers.filter(c=>c.running).length;
+  const badge=$('contBadge');
+  badge.innerHTML=`<span class="badge ${up===containers.length?'ok':'warn'}">${up}/${containers.length} 运行</span>`;
+  $('contList').innerHTML=containers.map(c=>`<tr><td class="mono">${escapeHtml(c.name)}</td><td><span class="badge ${c.running?'ok':'bad'}">${escapeHtml(c.status)}</span></td></tr>`).join('');
+}
+async function loadOverview(){
+  const btn=$('refreshDisk');
+  btn.disabled=true;
+  try{
+    const d=await api('/api/v1/health/overview');
+    setScore(d.score);
+    renderDisk(d.disk);
+    renderMemory(d.memory);
+    renderSmart(d.smart);
+    renderComponents(d.components);
+    renderContainers(d.containers);
+    if(d.fail2ban&&d.fail2ban.installed){
+      $('scoreSub').innerHTML+=' · fail2ban: <span class="badge ok">防护中</span>';
+    }
+    $('scoreSub').innerHTML+=' · ufw: '+(d.ufw&&d.ufw.active?'<span class="badge ok">已启用</span>':'<span class="badge bad">未启用</span>');
+  }catch(e){
+    $('scoreSub').textContent='✗ '+e.message;
+  }
+  btn.disabled=false;
+}
+
+// ===== fail2ban =====
+async function loadF2b(){
+  const el=$('f2bList');
+  el.innerHTML='<div class="empty">加载中…</div>';
+  try{
+    const d=await api('/api/v1/health/fail2ban');
+    if(!d.installed){
+      el.innerHTML='<div class="empty">fail2ban 未安装</div>';
+      return;
+    }
+    if(!d.jails.length){
+      el.innerHTML='<div class="empty">没有激活的 jail</div>';
+      return;
+    }
+    el.innerHTML=d.jails.map(j=>`
+      <div class="card" style="margin-bottom:10px;padding:12px 14px;">
+        <div class="row-between" style="margin-bottom:8px;">
+          <b style="font-size:14px;">${escapeHtml(j.jail)}</b>
+          <span><span class="badge ${j.currentlyBanned?'warn':'ok'}">当前封禁 ${j.currentlyBanned}</span> <span class="badge">累计 ${j.totalBanned}</span></span>
+        </div>
+        ${j.bannedIps.length
+          ? `<table><thead><tr><th>IP</th><th style="width:140px;">操作</th></tr></thead><tbody>${j.bannedIps.map(ip=>`
+            <tr><td class="mono">${escapeHtml(ip)}</td>
+            <td><button class="ok-btn" data-jail="${escapeHtml(j.jail)}" data-ip="${escapeHtml(ip)}" data-act="unban">解封</button></td></tr>`).join('')}
+          </tbody></table>`
+          : '<div class="hint" style="margin:0;">当前无封禁 IP</div>'}
+      </div>
+    `).join('');
+    el.querySelectorAll('.ok-btn').forEach(b=>{
+      b.addEventListener('click',async()=>{
+        try{
+          await api('/api/v1/health/fail2ban/unban',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jail:b.dataset.jail,ip:b.dataset.ip})});
+          loadF2b();
+        }catch(e){alert('解封失败: '+e.message);}
+      });
+    });
+  }catch(e){el.innerHTML='<div class="empty">✗ '+escapeHtml(e.message)+'</div>';}
+}
+
+// ===== Packages =====
+let pkgPage=1,pkgQuery='';
+async function loadPackages(){
+  const tb=$('pkgList');
+  tb.innerHTML='<tr><td colspan="2" class="empty">加载中…</td></tr>';
+  try{
+    const d=await api(`/api/v1/health/packages?q=${encodeURIComponent(pkgQuery)}&page=${pkgPage}&size=100`);
+    $('pkgCount').textContent=`共 ${d.total} 个软件包`;
+    $('pkgPageInfo').textContent=`第 ${d.page} 页 / 每页 100`;
+    $('pkgPrev').disabled=d.page<=1;
+    $('pkgNext').disabled=d.packages.length<100;
+    tb.innerHTML=d.packages.length?d.packages.map(p=>`<tr><td>${escapeHtml(p.name)}</td><td class="mono">${escapeHtml(p.version)}</td></tr>`).join(''):'<tr><td colspan="2" class="empty">无结果</td></tr>';
+  }catch(e){tb.innerHTML='<tr><td colspan="2" class="empty">✗ '+escapeHtml(e.message)+'</td></tr>';}
+}
+
+// ===== ufw =====
+async function loadUfw(){
+  try{
+    const d=await api('/api/v1/health/ufw');
+    const st=$('ufwState');
+    st.className='badge '+(d.active?'ok':'bad');
+    st.textContent=d.active?'已启用':'未启用';
+    if(d.incoming)$('ufwDefIn').value=d.incoming;
+    if(d.outgoing)$('ufwDefOut').value=d.outgoing;
+    const rows=d.rules.map((r,i)=>{
+      const parts=r.split(/\s+/);
+      const num=parts[0], rest=parts.slice(1).join(' ');
+      return `<tr><td>${escapeHtml(num)}</td><td>${escapeHtml(rest)}</td></tr>`;
+    }).join('');
+    $('ufwList').innerHTML=rows||'<tr><td colspan="2" class="empty">暂无规则</td></tr>';
+    $('ufwHint').textContent='启用 ufw 前请先放行 SSH(22)与所需端口,避免断开连接。';
+    if(!d.active){
+      const always=['22/tcp','80/tcp','443/tcp','3000/tcp'];
+      $('ufwHint').textContent='建议先放行: '+always.join(', ')+' 等端口再启用。';
+    }
+  }catch(e){$('ufwMsg').innerHTML=`<span class="msg err">✗ ${escapeHtml(e.message)}</span>`;}
+}
+
+// ===== SSH =====
+async function loadSsh(){
+  try{
+    const d=await api('/api/v1/health/ssh');
+    $('sshCurrent').textContent=d.port+(d.default?' (默认 22)':'');
+  }catch(e){$('sshMsg').innerHTML=`<span class="msg err">✗ ${escapeHtml(e.message)}</span>`;}
+}
+
+// ===== Updates =====
+async function loadUpdates(){
+  const el=$('updateApt');
+  const msg=$('updateMsg');
+  try{
+    const d=await api('/api/v1/health/updates');
+    $('updateHint').textContent=d.timestamp?('上次检查: '+d.timestamp):'尚未检查过更新';
+    if(d.available){
+      msg.innerHTML='<span class="msg ok">发现 '+d.aptCount+' 个可用更新</span>';
+      el.innerHTML=d.apt.map(p=>`
+        <div class="update-item">
+          <span><span class="pkg">${escapeHtml(p.name)}</span><span class="ver">→ ${escapeHtml(p.version)}</span></span>
+          <button class="del-btn" data-name="${escapeHtml(p.name)}">忽略</button>
+        </div>
+      `).join('');
+      el.querySelectorAll('.del-btn').forEach(b=>{
+        b.addEventListener('click',async()=>{
+          await api('/api/v1/health/updates/ignore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:b.dataset.name,ignore:true})});
+          loadUpdates();
+        });
+      });
+    }else{
+      msg.innerHTML='<span class="msg ok">✓ 无可用更新(已忽略的不显示)</span>';
+      el.innerHTML='<div class="empty">系统已是最新</div>';
+    }
+  }catch(e){
+    msg.innerHTML=`<span class="msg err">✗ ${escapeHtml(e.message)}</span>`;
+    el.innerHTML='';
+  }
+}
+
+// ===== Events =====
+$('refreshDisk').addEventListener('click',loadOverview);
+$('refreshF2b').addEventListener('click',loadF2b);
+$('pkgSearchBtn').addEventListener('click',()=>{pkgQuery=$('pkgSearch').value.trim();pkgPage=1;loadPackages();});
+$('pkgSearch').addEventListener('keydown',e=>{if(e.key==='Enter')$('pkgSearchBtn').click();});
+$('pkgRefreshBtn').addEventListener('click',()=>{pkgQuery='';$('pkgSearch').value='';pkgPage=1;loadPackages();});
+$('pkgPrev').addEventListener('click',()=>{if(pkgPage>1){pkgPage--;loadPackages();}});
+$('pkgNext').addEventListener('click',()=>{pkgPage++;loadPackages();});
+$('ufwEnableBtn').addEventListener('click',async()=>{
+  if(!confirm('启用 ufw 会立即应用防火墙规则。请确认 SSH 端口已被放行!继续?'))return;
+  try{
+    const d=await api('/api/v1/health/ufw/enable',{method:'POST'});
+    $('ufwMsg').innerHTML=`<span class="msg ok">✓ ${escapeHtml(d.output||'已启用')}</span>`;
+    loadUfw();
+  }catch(e){$('ufwMsg').innerHTML=`<span class="msg err">✗ ${escapeHtml(e.message)}</span>`;}
+});
+$('ufwAllowBtn').addEventListener('click',async()=>{
+  const rule=$('ufwRuleInput').value.trim();
+  if(!rule)return;
+  const direction=$('ufwDirInput').value;
+  try{
+    const d=await api('/api/v1/health/ufw/allow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rule,direction})});
+    $('ufwMsg').innerHTML=`<span class="msg ok">✓ ${escapeHtml(d.output||'已放行')}</span>`;
+    $('ufwRuleInput').value='';
+    loadUfw();
+  }catch(e){$('ufwMsg').innerHTML=`<span class="msg err">✗ ${escapeHtml(e.message)}</span>`;}
+});
+$('ufwDefBtn').addEventListener('click',async()=>{
+  try{
+    const r1=await api('/api/v1/health/ufw/default',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({direction:'incoming',policy:$('ufwDefIn').value})});
+    const r2=await api('/api/v1/health/ufw/default',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({direction:'outgoing',policy:$('ufwDefOut').value})});
+    $('ufwMsg').innerHTML=`<span class="msg ok">✓ 默认策略已更新: 入站 ${$('ufwDefIn').value} / 出站 ${$('ufwDefOut').value}</span>`;
+    loadUfw();
+  }catch(e){$('ufwMsg').innerHTML=`<span class="msg err">✗ ${escapeHtml(e.message)}</span>`;}
+});
+$('f2bBanBtn').addEventListener('click',async()=>{
+  const ip=$('f2bIpInput').value.trim();
+  if(!ip){$('f2bMsg').innerHTML='<span class="msg err">请输入要封禁的 IP</span>';return;}
+  try{
+    const d=await api('/api/v1/health/fail2ban/ban',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jail:'sshd',ip})});
+    $('f2bMsg').innerHTML=`<span class="msg ok">✓ ${escapeHtml(d.output||'已封禁')}</span>`;
+    $('f2bIpInput').value='';
+    loadF2b();
+  }catch(e){$('f2bMsg').innerHTML=`<span class="msg err">✗ ${escapeHtml(e.message)}</span>`;}
+});
+$('sshApplyBtn').addEventListener('click',async()=>{
+  const port=parseInt($('sshPortInput').value,10);
+  if(!port||port<1||port>65535){$('sshMsg').innerHTML='<span class="msg err">非法端口</span>';return;}
+  if(!confirm('将 SSH 端口改为 '+port+'?修改后立即生效。请确认新端口已放行!'))return;
+  try{
+    const d=await api('/api/v1/health/ssh/port',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({port})});
+    $('sshMsg').innerHTML=`<span class="msg ok">✓ ${escapeHtml(d.output||'已修改')}</span>`;
+    loadSsh();
+  }catch(e){$('sshMsg').innerHTML=`<span class="msg err">✗ ${escapeHtml(e.message)}</span>`;}
+});
+$('updateCheckBtn').addEventListener('click',async()=>{
+  const btn=$('updateCheckBtn');
+  btn.disabled=true;
+  btn.textContent='检查中…';
+  try{
+    await api('/api/v1/health/updates/check',{method:'POST'});
+    loadUpdates();
+  }catch(e){$('updateMsg').innerHTML=`<span class="msg err">✗ ${escapeHtml(e.message)}</span>`;}
+  btn.disabled=false;
+  btn.textContent='立即检查';
+});
+
+// init
+loadOverview();
+loadF2b();
+loadPackages();
+loadUfw();
+loadSsh();
+loadUpdates();
+</script>
+</body>
+</html>

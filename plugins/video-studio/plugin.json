@@ -1,0 +1,15 @@
+{
+  "name": "video-studio",
+  "version": "1.4.0",
+  "displayName": "视频工坊",
+  "description": "基于 FFmpeg 的视频时间线编辑器：拖拽剪辑、文字字幕、滤镜调色、GIF 透明、多轨合成",
+  "menuItem": {
+    "label": "视频工坊",
+    "icon": "🎬",
+    "path": "/plugin/video-studio"
+  },
+  "backendEntry": "backend/index.js",
+  "publicRoutes": ["/api/video/source", "/api/video/files", "/api/video/share"],
+  "hasFrontend": true,
+  "frontendEntry": "frontend/index.html"
+}

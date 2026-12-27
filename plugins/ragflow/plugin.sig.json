@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "files": {
+    "backend/index.js": "e0b9f5da6daa16bbf4cbe58ce7f6ec1ede6ae60b9c4aef999d8aaa0a4c308402",
+    "frontend/index.html": "c45722a20181daa5a7ffcc9fcebbb7fc6a7d9b42d4778675e44078aad9804e64",
+    "plugin.json": "b284094c0dd8730c7f1ad23464478940e01b4f36c24015be8c0574b8e44e0d48"
+  },
+  "archiveHash": "",
+  "signature": "MGUCMDPJNbPVHDGeA2TZTS8dBH3xHjRup48eesMONIjNPQVgwsDsKt6fw3Cl+fuzbH4+1gIxAP+JH5HJV/NoD0K3SwJawdJvZKh0Zaf9EIpDD4ePeF++gEIcvqevrt1k56SiKizqmQ==",
+  "algorithm": "sha384",
+  "level": "L3",
+  "timestamp": "2026-12-23T14:41:35.917Z",
+  "signer": "ipm-signing-key"
+}

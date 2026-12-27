@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<script>!function(){try{var d=localStorage.getItem('ipm-dark');if(d==='true'){document.documentElement.classList.add('dark')}window.addEventListener('message',function(e){if(e.data&&e.data.type==='theme'){document.documentElement.classList.toggle('dark',e.data.isDark)}});window.parent.postMessage({type:'theme-request'},'*')}catch(e){}}()</script>
+<script src="/ipm-token-safe.js"></script>
+<title>实用工具箱</title>
+<style>
+:root {
+  --bg-page: #f0f0f0;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --bg-hover: #f3f2f1;
+  --bg-active: #edebe9;
+  --text-primary: #1a1a1a;
+  --text-secondary: #616161;
+  --text-tertiary: #8a8a8a;
+  --border: #d1d1d1;
+  --border-focus: #0078d4;
+  --accent: #0078d4;
+  --accent-hover: #106ebe;
+  --accent-active: #005a9e;
+  --danger: #d13438;
+  --danger-hover: #b02e2e;
+  --success: #107c10;
+  --warning: #d97e00;
+  --shadow-sm: 0 1.6px 3.6px rgba(0,0,0,0.08), 0 0.3px 0.9px rgba(0,0,0,0.06);
+  --shadow-md: 0 3.2px 7.2px rgba(0,0,0,0.1), 0 0.6px 1.8px rgba(0,0,0,0.08);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+html.dark {
+  --bg-page: #1b1b1f; --bg-card: #2b2b2f; --bg-input: #3b3b3f;
+  --bg-hover: #3b3b3f; --bg-active: #4b4b4f;
+  --text-primary: #e0e0e0; --text-secondary: #a0a0a0; --text-tertiary: #707070;
+  --border: #4b4b4f; --border-focus: #60a8ff;
+  --accent: #60a8ff; --accent-hover: #4090e0; --accent-active: #3080d0;
+  --shadow-sm: 0 1.6px 3.6px rgba(0,0,0,0.3), 0 0.3px 0.9px rgba(0,0,0,0.2);
+  --shadow-md: 0 3.2px 7.2px rgba(0,0,0,0.4), 0 0.6px 1.8px rgba(0,0,0,0.3);
+}
+html.dark .output-box { background: #222; }
+html.dark .calc-display { background: #1a1a1a; color: #ffffff; }
+html.dark #calcResult { color: #ffffff; }
+html.dark .calc-btn { color: #e0e0e0; }
+html.dark .calc-btn.op { background: #333; }
+html.dark #charPreview { background: #1a2744 !important; }
+html.dark .char-grid::-webkit-scrollbar-thumb { background: #555; }
+html.dark .enc-row { border-bottom-color: #333; }
+html.dark .file-zone:hover { background: #1a2233; }
+html.dark .file-zone.has-file { background: #1a2a1a; }
+#tab-hex.tab-content{max-width:none;padding:20px 16px 40px}
+#tab-hex .card{width:100%}
+.hex-byte-hl{background:var(--accent);color:#fff;border-radius:2px;cursor:pointer;}
+.hex-byte{cursor:pointer;}
+.hex-byte:hover{background:var(--bg-hover);}
+.disasm-hl{background:var(--accent);color:#fff;border-radius:2px;outline:2px solid var(--accent);outline-offset:-1px;}
+.disasm-line{cursor:pointer;}
+.disasm-line:hover{background:var(--bg-hover);}
+html.dark .hex-byte-hl{background:var(--accent);color:#1b1b1f;outline:2px solid var(--accent);outline-offset:-1px;}
+html.dark .disasm-hl{background:var(--accent);color:#1b1b1f;outline:2px solid var(--accent);outline-offset:-1px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Segoe UI Variable','Segoe UI',system-ui,-apple-system,sans-serif;
+  background:var(--bg-page);color:var(--text-primary);min-height:100vh;
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased
+}
+.app-header{
+  background:var(--bg-card);border-bottom:1px solid var(--border);
+  padding:12px 24px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm)
+}
+.app-header h1{font-size:18px;font-weight:600}
+.app-header .subtitle{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.tab-bar{
+  display:flex;background:var(--bg-card);border-bottom:1px solid var(--border);
+  overflow-x:auto;padding:0 16px;gap:4px;position:sticky;top:73px;z-index:99
+}
+.tab-bar::-webkit-scrollbar{height:3px}
+.tab-bar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.tab-btn{
+  display:flex;align-items:center;gap:6px;padding:10px 16px;border:none;
+  background:transparent;color:var(--text-secondary);font-size:13px;font-weight:500;
+  cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;
+  transition:color .15s,border-color .15s,background .15s;
+  border-radius:var(--radius-sm) var(--radius-sm) 0 0
+}
+.tab-btn:hover{color:var(--text-primary);background:var(--bg-hover)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-btn .icon{font-size:16px}
+.tab-content{display:none;padding:20px 24px 40px;max-width:960px;margin:0 auto}
+.tab-content.active{display:block}
+.tab-content h2{font-size:20px;font-weight:600;margin-bottom:4px}
+.tab-content .desc{color:var(--text-secondary);font-size:13px;margin-bottom:20px}
+.card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:20px;margin-bottom:16px;box-shadow:var(--shadow-sm)
+}
+.card-title{font-size:14px;font-weight:600;margin-bottom:12px}
+.form-group{margin-bottom:14px}
+.form-group label{
+  display:block;font-size:12px;font-weight:500;color:var(--text-secondary);
+  margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px
+}
+input[type="text"],input[type="number"],textarea,select{
+  width:100%;padding:8px 12px;border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);font-size:14px;font-family:inherit;
+  background:var(--bg-input);color:var(--text-primary);
+  transition:border-color .15s,box-shadow .15s;outline:none
+}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--border-focus);box-shadow:0 0 0 1px var(--border-focus)
+}
+input.fd-password{
+  width:100%;padding:10px 14px;border:1.5px solid var(--border);
+  border-radius:6px;font-size:14px;font-family:inherit;
+  background:var(--bg-input);color:var(--text-primary);
+  transition:border-color .15s,box-shadow .15s;outline:none;
+  letter-spacing:2px
+}
+input.fd-password:focus{
+  border-color:var(--border-focus);box-shadow:0 0 0 2px rgba(96,168,255,.3)
+}
+input.fd-password::placeholder{letter-spacing:0;color:var(--text-tertiary)}
+textarea{resize:vertical;min-height:80px;font-family:'Cascadia Code','JetBrains Mono','Consolas',monospace;font-size:13px}
+.form-row{display:flex;gap:12px;margin-bottom:14px}
+.form-row>*{flex:1}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 20px;
+  border:1.5px solid transparent;border-radius:var(--radius-sm);font-size:14px;
+  font-weight:500;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s;
+  font-family:inherit;white-space:nowrap
+}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn-primary:active{background:var(--accent-active)}
+.btn-secondary{background:transparent;color:var(--text-primary);border-color:var(--border)}
+.btn-secondary:hover{background:var(--bg-hover);border-color:#b0b0b0}
+.btn-success{background:var(--success);color:#fff;border-color:var(--success)}
+.btn-success:hover{background:#0b6b0b}
+.btn-danger{background:transparent;color:var(--danger);border-color:var(--danger)}
+.btn-danger:hover{background:#fef0f0}
+.btn-sm{padding:4px 12px;font-size:12px}
+.btn-icon{padding:6px 8px;min-width:32px;justify-content:center;background:transparent;color:var(--text-secondary);border:1px solid var(--border)}
+.btn-icon:hover{background:var(--bg-hover);color:var(--text-primary)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.output-box{
+  background:#f8f8f8;border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:12px;font-family:'Cascadia Code','JetBrains Mono','Consolas',monospace;
+  font-size:13px;word-break:break-all;white-space:pre-wrap;max-height:300px;
+  overflow:auto;position:relative;margin-top:8px
+}
+.output-box .copy-btn{position:absolute;top:8px;right:8px}
+.copy-toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:#323130;color:#fff;padding:8px 20px;border-radius:var(--radius-sm);
+  font-size:13px;z-index:999;opacity:0;transition:opacity .25s;pointer-events:none
+}
+.copy-toast.show{opacity:1}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:2px;max-height:400px;overflow-y:auto;margin-top:8px}
+.char-grid::-webkit-scrollbar{width:6px}
+.char-grid::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.char-cell{
+  display:flex;align-items:center;justify-content:center;height:40px;
+  border:1px solid transparent;border-radius:var(--radius-sm);cursor:pointer;
+  font-size:18px;transition:background .1s,border-color .1s;user-select:none
+}
+.char-cell:hover{background:var(--bg-hover);border-color:var(--accent)}
+.char-cell.copied{background:#dff6dd;border-color:var(--success)}
+.enc-row{display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid #f0f0f0;gap:12px}
+.enc-row:last-child{border-bottom:none}
+.enc-label{font-size:12px;font-weight:600;color:var(--text-secondary);min-width:80px;text-transform:uppercase}
+.enc-value{font-family:'Cascadia Code','JetBrains Mono','Consolas',monospace;font-size:13px;word-break:break-all;flex:1;cursor:pointer}
+.enc-value:hover{color:var(--accent)}
+.calc-display{
+  background:#f8f8f8;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  padding:16px;font-family:'Cascadia Code','JetBrains Mono','Consolas',monospace;
+  font-size:24px;text-align:right;margin-bottom:12px;min-height:80px;word-break:break-all;
+  color:var(--text-primary)
+}
+#calcResult{font-size:20px;font-weight:600;color:#1a1a1a}
+.calc-display .calc-expr{font-size:13px;color:var(--text-secondary);min-height:18px}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.calc-btn{
+  padding:14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--bg-card);cursor:pointer;font-size:16px;font-weight:500;
+  transition:background .1s;text-align:center;font-family:inherit
+}
+.calc-btn:hover{background:var(--bg-hover)}
+.calc-btn:active{background:var(--bg-active)}
+.calc-btn.op{background:#f0f0f0;color:var(--accent)}
+.calc-btn.op:hover{background:#e5e5e5}
+.calc-btn.equals{background:var(--accent);color:#fff;border-color:var(--accent)}
+.calc-btn.equals:hover{background:var(--accent-hover)}
+.calc-btn.danger{color:var(--danger)}
+.translate-container{display:grid;grid-template-columns:1fr 40px 1fr;gap:0;align-items:start}
+.translate-box textarea{min-height:160px}
+.translate-swap{display:flex;align-items:center;justify-content:center;padding-top:24px}
+.translate-swap button{
+  width:36px;height:36px;border:1.5px solid var(--border);border-radius:50%;
+  background:var(--bg-card);cursor:pointer;font-size:16px;transition:background .15s;
+  display:flex;align-items:center;justify-content:center
+}
+.translate-swap button:hover{background:var(--bg-hover)}
+.loading{opacity:.6;pointer-events:none}
+.mode-tabs{display:flex;gap:0;margin-bottom:16px;border-bottom:1px solid var(--border)}
+.mode-tab{
+  padding:8px 20px;border:none;background:transparent;color:var(--text-secondary);
+  font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;
+  transition:color .15s,border-color .15s,background .15s
+}
+.mode-tab:hover{color:var(--text-primary);background:var(--bg-hover)}
+.mode-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.mode-content{display:none}
+.mode-content.active{display:block}
+.file-zone{
+  border:2px dashed var(--border);border-radius:var(--radius-sm);
+  padding:24px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;
+  color:var(--text-secondary);font-size:13px
+}
+.file-zone:hover{border-color:var(--accent);background:#f8fbff}
+.file-zone.has-file{border-color:var(--success);background:#f6fff6}
+.file-zone .file-name{color:var(--text-primary);font-weight:500;font-size:14px;margin-top:4px}
+.status-msg{font-size:12px;color:var(--text-tertiary);margin-top:6px}
+.status-msg.success{color:var(--success)}
+.status-msg.error{color:var(--danger)}
+.badge{
+  display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600
+}
+.badge-ok{background:#dff6dd;color:var(--success)}
+.badge-fail{background:#fde7e9;color:var(--danger)}
+@media (max-width:720px){
+  .form-row{flex-direction:column;gap:8px}
+  .translate-container{grid-template-columns:1fr}
+  .translate-swap{padding:8px 0;transform:rotate(90deg)}
+  .tab-content{padding:16px}
+}
+</style>
+</head>
+<body style="background:var(--bg-page);color:var(--text-primary)">
+
+<div class="app-header">
+  <h1>实用工具箱</h1>
+  <div class="subtitle">字符映射 · 编码转换 · 代码签名 · 证书 · 加密解密 · 进制计算 · 校验 · 翻译</div>
+</div>
+
+<div class="tab-bar" id="tabBar"></div>
+<div class="copy-toast" id="copyToast"></div>
+
+<!-- ===== 字符映射 ===== -->
+<div class="tab-content" id="tab-charmap">
+  <h2>字符映射</h2>
+  <p class="desc">浏览 Unicode 字符集，点击字符复制到剪贴板</p>
+  <div class="card">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Unicode 区块</label>
+        <select id="charBlock"></select>
+      </div>
+      <div class="form-group">
+        <label>搜索字符</label>
+        <input type="text" id="charSearch" placeholder="输入字符或名称搜索...">
+      </div>
+    </div>
+    <div id="charPreview" style="display:none;padding:8px 12px;background:#f0f6ff;border:1px solid var(--accent);border-radius:var(--radius-sm);margin-bottom:8px;font-size:14px;"></div>
+    <div class="char-grid" id="charGrid"></div>
+    <div style="margin-top:8px;font-size:12px;color:var(--text-tertiary);text-align:center;" id="charCount"></div>
+  </div>
+</div>
+
+<!-- ===== 编码转换 ===== -->
+<div class="tab-content" id="tab-encoding">
+  <h2>字符编码</h2>
+  <p class="desc">在不同字符编码格式之间转换，支持文件和文本</p>
+  <div class="card">
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="text">文本模式</button>
+      <button class="mode-tab" data-mode="file">文件模式</button>
+    </div>
+    <div class="mode-content active" data-mode="text">
+      <div class="form-group">
+        <label>输入文本</label>
+        <textarea id="encInput" placeholder="输入要编码的文本..." rows="4"></textarea>
+      </div>
+      <div class="form-group">
+        <label>转换结果（点击值可复制）</label>
+        <div id="encResults" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;">
+          <div class="enc-row"><span class="enc-label">UTF-8 十六进制</span><span class="enc-value" data-key="utf8hex"></span></div>
+          <div class="enc-row"><span class="enc-label">UTF-8 字节</span><span class="enc-value" data-key="utf8bytes"></span></div>
+          <div class="enc-row"><span class="enc-label">UTF-16 十六进制</span><span class="enc-value" data-key="utf16hex"></span></div>
+          <div class="enc-row"><span class="enc-label">Base64</span><span class="enc-value" data-key="base64"></span></div>
+          <div class="enc-row"><span class="enc-label">URL 编码</span><span class="enc-value" data-key="urlencode"></span></div>
+          <div class="enc-row"><span class="enc-label">HTML 实体</span><span class="enc-value" data-key="htmlent"></span></div>
+          <div class="enc-row"><span class="enc-label">Unicode 转义</span><span class="enc-value" data-key="unicode"></span></div>
+          <div class="enc-row"><span class="enc-label">Unicode 码点</span><span class="enc-value" data-key="codepoints"></span></div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:20px;">
+        <label>解码输入</label>
+        <div class="form-row">
+          <select id="decodeType" style="flex:0 0 160px;">
+            <option value="base64">Base64 → 文本</option>
+            <option value="url">URL 编码 → 文本</option>
+            <option value="html">HTML 实体 → 文本</option>
+            <option value="unicode">Unicode 转义 → 文本</option>
+            <option value="hex">UTF-8 Hex → 文本</option>
+          </select>
+          <input type="text" id="decodeInput" placeholder="粘贴要解码的字符串..." style="flex:1;">
+          <button class="btn btn-primary" id="decodeBtn">解码</button>
+        </div>
+        <div id="decodeResult" class="output-box" style="display:none;margin-top:8px;"></div>
+      </div>
+    </div>
+    <div class="mode-content" data-mode="file">
+      <div class="form-group">
+        <label>上传文件</label>
+        <div class="file-zone" id="encFileZone" onclick="document.getElementById('encFileInput').click()">
+          <div>📁 点击选择文件或拖拽到此处</div>
+          <div class="file-name" id="encFileName"></div>
+        </div>
+        <input type="file" id="encFileInput" style="display:none">
+      </div>
+      <div class="form-row">
+        <button class="btn btn-primary" id="encFileBase64Btn">编码为 Base64</button>
+        <button class="btn btn-secondary" id="encFileHexBtn">编码为 Hex</button>
+      </div>
+      <div id="encFileResult" class="output-box" style="display:none;margin-top:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 代码签名 ===== -->
+<div class="tab-content" id="tab-codesign">
+  <h2>代码签名</h2>
+  <p class="desc">使用 RSA/ECDSA 私钥对文件进行数字签名，或验证已签名文件的签名</p>
+  <div class="card">
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="sign">签名</button>
+      <button class="mode-tab" data-mode="verify">验证</button>
+    </div>
+    <div class="mode-content active" data-mode="sign">
+      <div class="form-group">
+        <label>选择文件（或输入数据）</label>
+        <div class="file-zone" id="signFileZone" onclick="document.getElementById('signFileInput').click()">
+          <div>📁 点击选择文件</div>
+          <div class="file-name" id="signFileName"></div>
+        </div>
+        <input type="file" id="signFileInput" style="display:none">
+        <textarea id="signDataInput" placeholder="或直接在此输入数据..." rows="3" style="margin-top:8px;"></textarea>
+      </div>
+      <div class="form-group">
+        <label>私钥 (PEM)</label>
+        <textarea id="signPrivateKey" placeholder="-----BEGIN RSA PRIVATE KEY-----
+..." rows="6"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>算法</label>
+          <select id="signAlgo">
+            <option value="sha256">SHA256</option>
+            <option value="sha384">SHA384</option>
+            <option value="sha512">SHA512</option>
+            <option value="sha1">SHA1</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>私钥密码（可选）</label>
+          <input type="password" id="signPassphrase" placeholder="无密码则留空">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>时间戳服务器（可选）</label>
+        <select id="signTsa">
+          <option value="">无时间戳</option>
+          <option value="http://timestamp.symantec.com/timestamp">Symantec</option>
+          <option value="http://timestamp.digicert.com">DigiCert</option>
+          <option value="http://timestamp.sectigo.com">Sectigo</option>
+          <option value="http://timestamp.globalsign.com/tsa/r6advanced">GlobalSign</option>
+          <option value="http://timestamp.letsencrypt.org">Let's Encrypt</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="signFileBtn">签名</button>
+      <div id="signFileResult" style="display:none;margin-top:12px;">
+        <div class="form-group"><label>签名 (Base64)</label><div class="output-box" id="signFileSignature"></div></div>
+        <div class="form-group"><label>签名 (Hex)</label><div class="output-box" id="signFileHex"></div></div>
+        <div id="signFileVerified" style="margin-top:8px;"></div>
+      </div>
+    </div>
+    <div class="mode-content" data-mode="verify">
+      <div class="form-group">
+        <label>原始文件</label>
+        <div class="file-zone" id="verifyFileZone" onclick="document.getElementById('verifyFileInput').click()">
+          <div>📁 点击选择原始文件</div>
+          <div class="file-name" id="verifyFileName"></div>
+        </div>
+        <input type="file" id="verifyFileInput" style="display:none">
+      </div>
+      <div class="form-group">
+        <label>公钥 (PEM)</label>
+        <textarea id="verifyPublicKey" placeholder="-----BEGIN PUBLIC KEY-----
+..." rows="6"></textarea>
+      </div>
+      <div class="form-group">
+        <label>签名 (Base64 或 Hex)</label>
+        <textarea id="verifySignature" placeholder="粘贴签名值..." rows="3"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>算法</label>
+          <select id="verifyAlgo">
+            <option value="sha256">SHA256</option>
+            <option value="sha384">SHA384</option>
+            <option value="sha512">SHA512</option>
+            <option value="sha1">SHA1</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="verifyBtn">验证签名</button>
+      <div id="verifyResult" style="display:none;margin-top:12px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 自签名证书 ===== -->
+<div class="tab-content" id="tab-cert">
+  <h2>生成自签名证书</h2>
+  <p class="desc">生成 RSA 自签名 SSL/TLS 证书（需要系统安装 OpenSSL）</p>
+  <div class="card">
+    <div class="form-row">
+      <div class="form-group">
+        <label>通用名称 (CN)</label>
+        <input type="text" id="certCN" value="localhost">
+      </div>
+      <div class="form-group">
+        <label>组织 (O)</label>
+        <input type="text" id="certOrg" value="My Organization">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>国家 (C)</label>
+        <input type="text" id="certCountry" value="CN">
+      </div>
+      <div class="form-group">
+        <label>密钥长度</label>
+        <select id="certKeySize">
+          <option value="2048">2048 位</option>
+          <option value="4096">4096 位</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>有效期（天）</label>
+        <input type="number" id="certDays" value="365" min="1" max="3650">
+      </div>
+    </div>
+    <button class="btn btn-primary" id="certBtn">生成证书</button>
+    <div id="certResult" style="display:none;margin-top:12px;">
+      <div class="form-group"><label>证书 (CRT)</label><div class="output-box" id="certCrt"></div></div>
+      <div class="form-group"><label>私钥 (KEY)</label><div class="output-box" id="certKey"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 加密解密 ===== -->
+<div class="tab-content" id="tab-crypto">
+  <h2>加密解密</h2>
+  <p class="desc">AES-256-GCM 加密/解密，支持文本和文件</p>
+  <div class="card">
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="encrypt">加密</button>
+      <button class="mode-tab" data-mode="decrypt">解密</button>
+    </div>
+    <div class="mode-content active" data-mode="encrypt">
+      <div class="mode-tabs" style="border:none;margin-bottom:8px;">
+        <button class="mode-tab active" data-submode="text">文本</button>
+        <button class="mode-tab" data-submode="file">文件</button>
+      </div>
+      <div class="mode-content active" data-submode="text">
+        <div class="form-group">
+          <label>明文</label>
+          <textarea id="encryptText" placeholder="输入要加密的文本..." rows="4"></textarea>
+        </div>
+      </div>
+      <div class="mode-content" data-submode="file">
+        <div class="form-group">
+          <label>选择文件</label>
+          <div class="file-zone" id="encryptFileZone" onclick="document.getElementById('encryptFileInput').click()">
+            <div>📁 点击选择文件</div>
+            <div class="file-name" id="encryptFileName"></div>
+          </div>
+          <input type="file" id="encryptFileInput" style="display:none">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>密码</label>
+          <input type="password" id="encryptPassword" placeholder="输入加密密码" class="fd-password">
+        </div>
+      </div>
+      <button class="btn btn-primary" id="encryptBtn">加密</button>
+      <div id="encryptResult" style="display:none;margin-top:12px;">
+        <div class="form-group"><label>密文 (Base64)</label><div class="output-box" id="encryptOutput"></div></div>
+        <button class="btn btn-sm btn-secondary" id="encryptDownloadBtn" style="margin-top:8px;">📥 下载为 .enc 文件</button>
+      </div>
+    </div>
+    <div class="mode-content" data-mode="decrypt">
+      <div class="mode-tabs" style="border:none;margin-bottom:8px;">
+        <button class="mode-tab active" data-submode="text">文本</button>
+        <button class="mode-tab" data-submode="file">文件</button>
+      </div>
+      <div class="mode-content active" data-submode="text">
+        <div class="form-group">
+          <label>密文 (Base64)</label>
+          <textarea id="decryptText" placeholder="粘贴要解密的 Base64 密文..." rows="4"></textarea>
+        </div>
+      </div>
+      <div class="mode-content" data-submode="file">
+        <div class="form-group">
+          <label>选择 .enc 文件</label>
+          <div class="file-zone" id="decryptFileZone" onclick="document.getElementById('decryptFileInput').click()">
+            <div>📁 点击选择 .enc 加密文件</div>
+            <div class="file-name" id="decryptFileName"></div>
+          </div>
+          <input type="file" id="decryptFileInput" style="display:none">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>密码</label>
+          <input type="password" id="decryptPassword" placeholder="输入解密密码" class="fd-password">
+        </div>
+      </div>
+      <button class="btn btn-primary" id="decryptBtn">解密</button>
+      <div id="decryptResult" style="display:none;margin-top:12px;">
+        <div class="form-group"><label>明文 (Base64)</label><div class="output-box" id="decryptOutput"></div></div>
+        <div class="form-group"><label>明文 (文本)</label><div class="output-box" id="decryptTextOutput"></div></div>
+        <button class="btn btn-sm btn-secondary" id="decryptDownloadBtn" style="margin-top:8px;">📥 下载解密后的文件</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 进制计算器 ===== -->
+<div class="tab-content" id="tab-calc">
+  <h2>进制计算器</h2>
+  <p class="desc">多进制数值转换与计算，支持标准与科学模式</p>
+  <div class="card">
+    <div class="calc-display" id="calcDisplay">
+      <div class="calc-expr" id="calcExpr"></div>
+      <div id="calcResult">0</div>
+    </div>
+    <div class="form-row" style="align-items:center">
+      <div class="form-group" style="flex:0 0 120px;">
+        <label>进制</label>
+        <select id="calcBase">
+          <option value="BIN">二进制</option>
+          <option value="OCT">八进制</option>
+          <option value="DEC" selected>十进制</option>
+          <option value="HEX">十六进制</option>
+        </select>
+      </div>
+      <div class="form-group" style="flex:1">
+        <label>当前值</label>
+        <input type="text" id="calcValue" placeholder="0">
+      </div>
+      <div class="form-group" style="flex:0 0 auto;">
+        <label>模式</label>
+        <select id="calcMode" onchange="toggleCalcMode()">
+          <option value="standard">标准</option>
+          <option value="scientific">科学</option>
+        </select>
+      </div>
+    </div>
+    <div class="calc-grid" id="calcGridStandard">
+      <button class="calc-btn op" data-cmd="(">(</button>
+      <button class="calc-btn op" data-cmd=")">)</button>
+      <button class="calc-btn danger" data-cmd="C">AC</button>
+      <button class="calc-btn danger" data-cmd="<-">⌫</button>
+      <button class="calc-btn" data-cmd="7">7</button>
+      <button class="calc-btn" data-cmd="8">8</button>
+      <button class="calc-btn" data-cmd="9">9</button>
+      <button class="calc-btn op" data-cmd="÷">÷</button>
+      <button class="calc-btn" data-cmd="4">4</button>
+      <button class="calc-btn" data-cmd="5">5</button>
+      <button class="calc-btn" data-cmd="6">6</button>
+      <button class="calc-btn op" data-cmd="×">×</button>
+      <button class="calc-btn" data-cmd="1">1</button>
+      <button class="calc-btn" data-cmd="2">2</button>
+      <button class="calc-btn" data-cmd="3">3</button>
+      <button class="calc-btn op" data-cmd="-">−</button>
+      <button class="calc-btn" data-cmd="0">0</button>
+      <button class="calc-btn" data-cmd=".">.</button>
+      <button class="calc-btn op" data-cmd="+">+</button>
+      <button class="calc-btn equals" data-cmd="=">=</button>
+    </div>
+    <div class="calc-grid" id="calcGridScientific" style="display:none;grid-template-columns:repeat(5,1fr)">
+      <button class="calc-btn op" data-cmd="sin">sin</button>
+      <button class="calc-btn op" data-cmd="cos">cos</button>
+      <button class="calc-btn op" data-cmd="tan">tan</button>
+      <button class="calc-btn op" data-cmd="log">log</button>
+      <button class="calc-btn op" data-cmd="ln">ln</button>
+      <button class="calc-btn op" data-cmd="sqrt">√</button>
+      <button class="calc-btn op" data-cmd="pow">x^y</button>
+      <button class="calc-btn op" data-cmd="pi">π</button>
+      <button class="calc-btn op" data-cmd="e">e</button>
+      <button class="calc-btn op" data-cmd="abs">|x|</button>
+      <button class="calc-btn op" data-cmd="(">(</button>
+      <button class="calc-btn op" data-cmd=")">)</button>
+      <button class="calc-btn danger" data-cmd="C">AC</button>
+      <button class="calc-btn danger" data-cmd="<-">⌫</button>
+      <button class="calc-btn op" data-cmd="%">%</button>
+      <button class="calc-btn" data-cmd="7">7</button>
+      <button class="calc-btn" data-cmd="8">8</button>
+      <button class="calc-btn" data-cmd="9">9</button>
+      <button class="calc-btn op" data-cmd="÷">÷</button>
+      <button class="calc-btn op" data-cmd="²">x²</button>
+      <button class="calc-btn" data-cmd="4">4</button>
+      <button class="calc-btn" data-cmd="5">5</button>
+      <button class="calc-btn" data-cmd="6">6</button>
+      <button class="calc-btn op" data-cmd="×">×</button>
+      <button class="calc-btn op" data-cmd="³">x³</button>
+      <button class="calc-btn" data-cmd="1">1</button>
+      <button class="calc-btn" data-cmd="2">2</button>
+      <button class="calc-btn" data-cmd="3">3</button>
+      <button class="calc-btn op" data-cmd="-">−</button>
+      <button class="calc-btn op" data-cmd="!">n!</button>
+      <button class="calc-btn" data-cmd="0">0</button>
+      <button class="calc-btn" data-cmd=".">.</button>
+      <button class="calc-btn op" data-cmd="+">+</button>
+      <button class="calc-btn equals" data-cmd="=">=</button>
+    </div>
+    <div style="margin-top:16px;">
+      <table style="width:100%;border-collapse:collapse;">
+        <tr><th style="text-align:left;font-size:12px;color:var(--text-secondary);padding:4px 8px;text-transform:uppercase;">进制</th><th style="text-align:left;font-size:12px;color:var(--text-secondary);padding:4px 8px;text-transform:uppercase;">值</th></tr>
+        <tr><td style="padding:4px 8px;font-size:12px;">二进制</td><td style="padding:4px 8px;font-family:monospace;font-size:13px;" id="convBin">0</td></tr>
+        <tr><td style="padding:4px 8px;font-size:12px;">八进制</td><td style="padding:4px 8px;font-family:monospace;font-size:13px;" id="convOct">0</td></tr>
+        <tr><td style="padding:4px 8px;font-size:12px;">十进制</td><td style="padding:4px 8px;font-family:monospace;font-size:13px;" id="convDec">0</td></tr>
+        <tr><td style="padding:4px 8px;font-size:12px;">十六进制</td><td style="padding:4px 8px;font-family:monospace;font-size:13px;" id="convHex">0</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 校验工具 ===== -->
+<div class="tab-content" id="tab-checksum">
+  <h2>校验工具</h2>
+  <p class="desc">计算文件或文本的哈希值（MD5、SHA1、SHA256、SHA384、SHA512）</p>
+  <div class="card">
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="text">文本</button>
+      <button class="mode-tab" data-mode="file">文件</button>
+    </div>
+    <div class="mode-content active" data-mode="text">
+      <div class="form-group">
+        <label>输入文本</label>
+        <textarea id="hashText" placeholder="输入要计算哈希的文本..." rows="4"></textarea>
+      </div>
+    </div>
+    <div class="mode-content" data-mode="file">
+      <div class="form-group">
+        <label>选择文件</label>
+        <div class="file-zone" id="hashFileZone" onclick="document.getElementById('hashFileInput').click()">
+          <div>📁 点击选择文件</div>
+          <div class="file-name" id="hashFileName"></div>
+        </div>
+        <input type="file" id="hashFileInput" style="display:none">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>算法</label>
+        <select id="hashAlgo">
+          <option value="md5">MD5</option>
+          <option value="sha1">SHA1</option>
+          <option value="sha256" selected>SHA256</option>
+          <option value="sha384">SHA384</option>
+          <option value="sha512">SHA512</option>
+        </select>
+      </div>
+      <div class="form-group" style="display:flex;align-items:flex-end;">
+        <button class="btn btn-primary" id="hashBtn" style="width:100%;">计算哈希</button>
+      </div>
+    </div>
+    <div id="hashResult" style="display:none;">
+      <div class="form-group"><label id="hashResultLabel">SHA256</label><div class="output-box" id="hashOutput"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 翻译 ===== -->
+<div class="tab-content" id="tab-translate">
+  <h2>翻译</h2>
+  <p class="desc">多语言文本翻译（需要配置 LibreTranslate 服务）</p>
+  <div class="card">
+    <div class="translate-container">
+      <div class="translate-box">
+        <div class="form-group"><label>源语言</label><select id="transSource">
+          <option value="auto">自动检测</option>
+          <option value="zh">中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
+          <option value="ru">Русский</option>
+          <option value="ar">العربية</option>
+          <option value="th">ไทย</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="it">Italiano</option>
+          <option value="nl">Nederlands</option>
+          <option value="pl">Polski</option>
+        </select></div>
+        <div class="form-group"><label>源文本</label><textarea id="transText" placeholder="输入要翻译的文本..." rows="6"></textarea></div>
+      </div>
+      <div class="translate-swap">
+        <button id="transSwapBtn" title="交换语言">⇄</button>
+      </div>
+      <div class="translate-box">
+        <div class="form-group"><label>目标语言</label><select id="transTarget">
+          <option value="en">English</option>
+          <option value="zh" selected>中文</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
+          <option value="ru">Русский</option>
+          <option value="ar">العربية</option>
+          <option value="th">ไทย</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="it">Italiano</option>
+          <option value="nl">Nederlands</option>
+          <option value="pl">Polski</option>
+        </select></div>
+        <div class="form-group"><label>翻译结果</label><textarea id="transResult" placeholder="翻译结果..." rows="6" readonly></textarea></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button class="btn btn-primary" id="transBtn">翻译</button>
+      <button class="btn btn-secondary" id="transClearBtn">清空</button>
+    </div>
+    <div id="transStatus" style="margin-top:8px;font-size:12px;color:var(--text-tertiary);"></div>
+  </div>
+  <div class="card" style="font-size:12px;color:var(--text-tertiary);">
+    <strong>提示：</strong>默认使用 Google Translate（无需配置）。也可通过 <code>LIBRETRANSLATE_URL</code> 环境变量切换自有 LibreTranslate 服务。
+  </div>
+</div>
+
+<!-- ===== 16进制查看器 ===== -->
+<div class="tab-content" id="tab-hex">
+  <h2>十六进制查看器</h2>
+  <p class="desc">查看文件十六进制数据，支持文本/图片/可执行文件/归档等多种格式预览</p>
+  <div class="card">
+    <div class="form-group">
+      <label>选择文件</label>
+      <div class="file-zone" id="hexFileZone" onclick="document.getElementById('hexFileInput').click()">
+        <div>📁 点击选择文件，支持任意格式（最大 50MB）</div>
+        <div class="file-name" id="hexFileName"></div>
+      </div>
+      <input type="file" id="hexFileInput" style="display:none">
+    </div>
+    <div id="hexInfo" style="display:none;margin-bottom:12px;font-size:13px;color:var(--text-secondary);"></div>
+    <div id="hexViewer" style="display:none;">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px;align-items:center;">
+        <div class="form-group" style="flex:0 0 auto;margin-bottom:0;">
+          <label style="display:inline;font-size:11px;">预览编码</label>
+          <select id="hexEncoding" style="width:auto;padding:4px 8px;font-size:12px;" onchange="reloadHexPreview()">
+            <option value="utf-8">UTF-8</option>
+            <option value="utf-16le">UTF-16 LE</option>
+            <option value="latin1">Latin-1</option>
+            <option value="ascii">ASCII</option>
+          </select>
+        </div>
+        <span id="hexFileType" style="font-size:12px;"></span>
+        <span id="hexFileSize" style="font-size:12px;"></span>
+        <div class="form-group" style="flex:0 0 auto;margin-bottom:0;">
+          <label style="display:inline;font-size:11px;">预览模式</label>
+          <select id="hexPreviewMode" style="width:auto;padding:4px 8px;font-size:12px;" onchange="reloadHexPreview()">
+            <option value="auto">自动</option>
+            <option value="text">文本</option>
+            <option value="hex">十六进制</option>
+            <option value="image">图片</option>
+            <option value="archive">归档</option>
+            <option value="executable">可执行</option>
+          </select>
+        </div>
+        <button class="btn" onclick="exportHexFile()" style="margin-left:auto;font-size:12px;padding:4px 10px;">⬇ 导出</button>
+      </div>
+      <div style="display:flex;gap:0;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;font-family:'Cascadia Code','JetBrains Mono','Consolas',monospace;font-size:12px;line-height:1.6;">
+        <div id="hexDump" style="flex:3;overflow:auto;padding:8px;background:var(--bg-input);min-height:200px;max-height:70vh;font-family:'Cascadia Code','JetBrains Mono','Consolas',monospace;font-size:12px;white-space:pre;"></div>
+        <div id="hexPreview" style="flex:2;overflow:auto;padding:8px;background:var(--bg-card);border-left:1px solid var(--border);min-height:200px;max-height:70vh;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== API Token Management =====
+function storedToken(){try{return window.IPM_TOKEN_SAFE?window.IPM_TOKEN_SAFE.getToken():localStorage.getItem('ipm-api-key')||'';}catch{return '';}}
+function storeKey(k){try{if(window.IPM_TOKEN_SAFE){window.IPM_TOKEN_SAFE.setApiKey(k);return;}if(k)localStorage.setItem('ipm-api-key',k);else localStorage.removeItem('ipm-api-key');}catch{}}
+function askApiKey(){
+  return new Promise(resolve=>{
+    const mask=document.createElement('div');
+    mask.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center;';
+    const box=document.createElement('div');
+    box.style.cssText='background:var(--bg-card,#fff);color:var(--text-primary,#1a1a1a);padding:24px;border-radius:8px;width:min(420px,90vw);box-shadow:0 8px 32px rgba(0,0,0,.3);';
+    box.innerHTML='<h3 style="margin:0 0 10px;font-size:16px;">需要 API 令牌</h3>'+
+      '<p style="font-size:13px;margin:0 0 12px;color:var(--text-secondary,#616161);">此插件需要访问主服务 API。请在主应用「系统管理 → API 令牌」中创建一个<b>读写权限</b>的令牌并粘贴到下方(令牌仅保存在本浏览器)。</p>'+
+      '<input id="ipm-key-input" type="password" placeholder="粘贴 API 令牌" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border,#d1d1d1);border-radius:4px;font-size:14px;background:var(--bg-input,#fff);color:var(--text-primary,#1a1a1a);"/>'+
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">'+
+      '<button id="ipm-key-cancel" style="padding:6px 14px;border:1px solid var(--border,#d1d1d1);background:transparent;border-radius:4px;cursor:pointer;color:var(--text-primary,#1a1a1a);">取消</button>'+
+      '<button id="ipm-key-save" style="padding:6px 14px;border:none;background:var(--accent,#0078d4);color:#fff;border-radius:4px;cursor:pointer;">保存并继续</button></div>';
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+    const inp=box.querySelector('#ipm-key-input');
+    const finish=(v)=>{mask.remove();resolve(v);};
+    box.querySelector('#ipm-key-save').addEventListener('click',()=>{const v=inp.value.trim();if(!v){inp.focus();return;}storeKey(v);finish(v);});
+    box.querySelector('#ipm-key-cancel').addEventListener('click',()=>finish(''));
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('#ipm-key-save').click();});
+    setTimeout(()=>inp.focus(),50);
+  });
+}
+function ensureApiKey(){
+  const t=storedToken();
+  if(t)return Promise.resolve(t);
+  return askApiKey();
+}
+async function authedFetch(url,opts={}){
+  const doFetch=(tok)=>{const h={...(opts.headers||{})};if(tok)h['Authorization']='Bearer '+tok;return fetch(url,{...opts,headers:h});};
+  let t=await ensureApiKey();
+  let res=await doFetch(t);
+  if(res.status===401&&t){
+    storeKey('');
+    const t2=await askApiKey();
+    if(t2){storeKey(t2);res=await doFetch(t2);}
+  }
+  return res;
+}
+// ===== Tab System =====
+const TABS = [
+  { id:'charmap',   icon:'📋', label:'字符映射' },
+  { id:'encoding',  icon:'🔤', label:'编码转换' },
+  { id:'codesign',  icon:'📝', label:'代码签名' },
+  { id:'cert',      icon:'🔒', label:'证书生成' },
+  { id:'crypto',    icon:'🔐', label:'加密解密' },
+  { id:'calc',      icon:'🔢', label:'进制计算' },
+  { id:'checksum',  icon:'✅', label:'校验工具' },
+  { id:'translate', icon:'🌐', label:'翻译' },
+  { id:'hex',       icon:'🔢', label:'16进制' },
+];
+let activeTab = localStorage.getItem('utils_tab')||'charmap';
+function initTabs(){
+  const bar=document.getElementById('tabBar');
+  bar.innerHTML=TABS.map(t=>`<button class="tab-btn${t.id===activeTab?' active':''}" data-tab="${t.id}"><span class="icon">${t.icon}</span>${t.label}</button>`).join('');
+  bar.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+  switchTab(activeTab);
+}
+function switchTab(id){
+  activeTab=id;localStorage.setItem('utils_tab',id);
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.toggle('active',c.id==='tab-'+id));
+}
+
+// ===== Clipboard =====
+function copyText(text){
+  if(!text) return;
+  const t=document.getElementById('copyToast');
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(()=>{});
+  else{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
+  t.textContent='已复制到剪贴板';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1500);
+}
+
+// ===== Mode Tabs =====
+function initModeTabs(){
+  document.querySelectorAll('.mode-tabs').forEach(tabs=>{
+    tabs.querySelectorAll('.mode-tab').forEach(tab=>{
+      tab.addEventListener('click',()=>{
+        const key=tab.dataset.mode||tab.dataset.submode;
+        tabs.querySelectorAll('.mode-tab').forEach(t=>t.classList.remove('active'));
+        tab.classList.add('active');
+        const container=tabs.parentElement;
+        const siblings=key?container.querySelectorAll(`.mode-content[data-${tab.dataset.mode!==undefined?'mode':'submode'}="${key}"]`):[];
+        if(siblings.length){
+          container.querySelectorAll('.mode-content').forEach(c=>c.classList.remove('active'));
+          siblings.forEach(c=>c.classList.add('active'));
+        }
+      });
+    });
+  });
+}
+
+// ===== Unicode =====
+const CTRL_NAMES=['NUL','SOH','STX','ETX','EOT','ENQ','ACK','BEL','BS','HT','LF','VT','FF','CR','SO','SI','DLE','DC1','DC2','DC3','DC4','NAK','SYN','ETB','CAN','EM','SUB','ESC','FS','GS','RS','US'];
+const UNICODE_BLOCKS = [
+  {name:'C0 控制字符',start:0x0000,end:0x001F},
+  {name:'基本拉丁字母 (ASCII)',start:0x0020,end:0x007F},
+  {name:'C1 控制字符',start:0x0080,end:0x009F},
+  {name:'拉丁字母补充-1',start:0x00A0,end:0x00FF},
+  {name:'拉丁字母扩展-A',start:0x0100,end:0x017F},
+  {name:'拉丁字母扩展-B',start:0x0180,end:0x024F},
+  {name:'国际音标扩展',start:0x0250,end:0x02AF},
+  {name:'空白修饰字母',start:0x02B0,end:0x02FF},
+  {name:'结合用附加符号',start:0x0300,end:0x036F},
+  {name:'希腊字母及科普特字母',start:0x0370,end:0x03FF},
+  {name:'西里尔字母',start:0x0400,end:0x04FF},
+  {name:'西里尔字母补充',start:0x0500,end:0x052F},
+  {name:'亚美尼亚字母',start:0x0530,end:0x058F},
+  {name:'希伯来字母',start:0x0590,end:0x05FF},
+  {name:'阿拉伯字母',start:0x0600,end:0x06FF},
+  {name:'叙利亚文',start:0x0700,end:0x074F},
+  {name:'它拿字母',start:0x0780,end:0x07BF},
+  {name:'天城文',start:0x0900,end:0x097F},
+  {name:'孟加拉文',start:0x0980,end:0x09FF},
+  {name:'古木基文',start:0x0A00,end:0x0A7F},
+  {name:'古吉拉特文',start:0x0A80,end:0x0AFF},
+  {name:'奥里亚文',start:0x0B00,end:0x0B7F},
+  {name:'泰米尔文',start:0x0B80,end:0x0BFF},
+  {name:'泰卢固文',start:0x0C00,end:0x0C7F},
+  {name:'卡纳达文',start:0x0C80,end:0x0CFF},
+  {name:'马拉雅拉姆文',start:0x0D00,end:0x0D7F},
+  {name:'僧伽罗文',start:0x0D80,end:0x0DFF},
+  {name:'泰文',start:0x0E00,end:0x0E7F},
+  {name:'老挝文',start:0x0E80,end:0x0EFF},
+  {name:'藏文',start:0x0F00,end:0x0FFF},
+  {name:'缅甸文',start:0x1000,end:0x109F},
+  {name:'格鲁吉亚字母',start:0x10A0,end:0x10FF},
+  {name:'谚文字母',start:0x1100,end:0x11FF},
+  {name:'埃塞俄比亚文',start:0x1200,end:0x137F},
+  {name:'切罗基文',start:0x13A0,end:0x13FF},
+  {name:'欧甘字母',start:0x1680,end:0x169F},
+  {name:'卢恩字母',start:0x16A0,end:0x16FF},
+  {name:'菲律宾字母',start:0x1700,end:0x171F},
+  {name:'蒙古文',start:0x1800,end:0x18AF},
+  {name:'林布文',start:0x1900,end:0x194F},
+  {name:'西双版纳傣文',start:0x1950,end:0x197F},
+  {name:'高棉文',start:0x1780,end:0x17FF},
+  {name:'声调修饰字母',start:0x1DC0,end:0x1DFF},
+  {name:'拉丁字母扩展附加',start:0x1E00,end:0x1EFF},
+  {name:'希腊字母扩展',start:0x1F00,end:0x1FFF},
+  {name:'一般标点符号',start:0x2000,end:0x206F},
+  {name:'上标和下标',start:0x2070,end:0x209F},
+  {name:'货币符号',start:0x20A0,end:0x20CF},
+  {name:'组合用记号符号',start:0x20D0,end:0x20FF},
+  {name:'类字母符号',start:0x2100,end:0x214F},
+  {name:'数字形式',start:0x2150,end:0x218F},
+  {name:'箭头',start:0x2190,end:0x21FF},
+  {name:'数学运算符',start:0x2200,end:0x22FF},
+  {name:'杂项技术符号',start:0x2300,end:0x23FF},
+  {name:'控制图片',start:0x2400,end:0x243F},
+  {name:'光学识别',start:0x2440,end:0x245F},
+  {name:'封闭字母数字',start:0x2460,end:0x24FF},
+  {name:'制表符',start:0x2500,end:0x257F},
+  {name:'方块元素',start:0x2580,end:0x259F},
+  {name:'几何形状',start:0x25A0,end:0x25FF},
+  {name:'杂项符号',start:0x2600,end:0x26FF},
+  {name:'装饰符号 (Dingbats)',start:0x2700,end:0x27BF},
+  {name:'杂项数学符号-A',start:0x27C0,end:0x27EF},
+  {name:'补充箭头-A',start:0x27F0,end:0x27FF},
+  {name:'盲文图案',start:0x2800,end:0x28FF},
+  {name:'补充箭头-B',start:0x2900,end:0x297F},
+  {name:'杂项数学符号-B',start:0x2980,end:0x29FF},
+  {name:'补充数学运算符',start:0x2A00,end:0x2AFF},
+  {name:'杂项符号和箭头',start:0x2B00,end:0x2BFF},
+  {name:'格拉哥里字母',start:0x2C00,end:0x2C5F},
+  {name:'拉丁字母扩展-C',start:0x2C60,end:0x2C7F},
+  {name:'科普特字母',start:0x2C80,end:0x2CFF},
+  {name:'格鲁吉亚字母补充',start:0x2D00,end:0x2D2F},
+  {name:'提非纳文',start:0x2D30,end:0x2D7F},
+  {name:'埃塞俄比亚文扩展',start:0x2D80,end:0x2DDF},
+  {name:'西里尔字母扩展-A',start:0x2DE0,end:0x2DFF},
+  {name:'补充标点符号',start:0x2E00,end:0x2E7F},
+  {name:'中日韩部首补充',start:0x2E80,end:0x2EFF},
+  {name:'康熙部首',start:0x2F00,end:0x2FDF},
+  {name:'中日韩统一表意文字',start:0x4E00,end:0x9FFF},
+  {name:'平假名',start:0x3040,end:0x309F},
+  {name:'片假名',start:0x30A0,end:0x30FF},
+  {name:'注音符号',start:0x3100,end:0x312F},
+  {name:'谚文字母兼容',start:0x3130,end:0x318F},
+  {name:'象形字',start:0x3190,end:0x319F},
+  {name:'谚文兼容',start:0x3200,end:0x32FF},
+  {name:'中日韩符号和标点',start:0x3000,end:0x303F},
+  {name:'封闭中日韩字母和月份',start:0x3200,end:0x32FF},
+  {name:'中日韩兼容字符',start:0x3300,end:0x33FF},
+  {name:'谚文音节',start:0xAC00,end:0xD7AF},
+  {name:'高半代用区',start:0xD800,end:0xDBFF},
+  {name:'低半代用区',start:0xDC00,end:0xDFFF},
+  {name:'专用区 (私有用)',start:0xE000,end:0xF8FF},
+  {name:'CJK兼容汉字',start:0xF900,end:0xFAFF},
+  {name:'字母表达形式',start:0xFB00,end:0xFB4F},
+  {name:'阿拉伯表达形式-A',start:0xFB50,end:0xFDFF},
+  {name:'变量选择符',start:0xFE00,end:0xFE0F},
+  {name:'竖排形式',start:0xFE10,end:0xFE1F},
+  {name:'CJK兼容形式',start:0xFE30,end:0xFE4F},
+  {name:'小写变体形式',start:0xFE50,end:0xFE6F},
+  {name:'阿拉伯表达形式-B',start:0xFE70,end:0xFEFF},
+  {name:'半角和全角形式',start:0xFF00,end:0xFFEF},
+  {name:'特殊字符 (Specials)',start:0xFFF0,end:0xFFFF},
+  {name:'线形文字B音节',start:0x10000,end:0x1007F},
+  {name:'线形文字B表意',start:0x10080,end:0x100FF},
+  {name:'爱琴音乐符号',start:0x10100,end:0x1013F},
+  {name:'古希腊数字',start:0x10140,end:0x1018F},
+  {name:'古意大利字母',start:0x10300,end:0x1032F},
+  {name:'哥特字母',start:0x10330,end:0x1034F},
+  {name:'乌加里特字母',start:0x10380,end:0x1039F},
+  {name:'古波斯楔形文字',start:0x103A0,end:0x103DF},
+  {name:'德瑟雷特字母',start:0x10400,end:0x1044F},
+  {name:'萧伯纳字母',start:0x10450,end:0x1047F},
+  {name:'奥斯曼亚字母',start:0x10480,end:0x104AF},
+  {name:'塞浦路斯音节字符',start:0x10800,end:0x1083F},
+  {name:'腓尼基字母',start:0x10900,end:0x1091F},
+  {name:'如尼字母',start:0x16A0,end:0x16FF},
+  {name:'表情符号 (Emoticons)',start:0x1F600,end:0x1F64F},
+  {name:'装饰符号 (Emoji)',start:0x1F300,end:0x1F5FF},
+  {name:'交通和地图符号',start:0x1F680,end:0x1F6FF},
+  {name:'补充符号和表情符号',start:0x1F900,end:0x1F9FF},
+  {name:'补充箭头-C',start:0x1F800,end:0x1F8FF},
+  {name:'麻将牌',start:0x1F000,end:0x1F02F},
+  {name:'多米诺骨牌',start:0x1F030,end:0x1F09F},
+  {name:'扑克牌',start:0x1F0A0,end:0x1F0FF},
+  {name:'封闭表意文字补充',start:0x1F200,end:0x1F2FF},
+  {name:'CJK统一表意文字扩展-B',start:0x20000,end:0x2A6DF},
+  {name:'CJK统一表意文字扩展-C',start:0x2A700,end:0x2B73F},
+  {name:'CJK统一表意文字扩展-D',start:0x2B740,end:0x2B81F},
+  {name:'CJK统一表意文字扩展-E',start:0x2B820,end:0x2CEAF},
+  {name:'CJK统一表意文字扩展-F',start:0x2CEB0,end:0x2EBEF},
+  {name:'CJK统一表意文字扩展-G',start:0x30000,end:0x3134F},
+  {name:'补充专用区-A',start:0xF0000,end:0xFFFFF},
+  {name:'补充专用区-B',start:0x100000,end:0x10FFFF},
+];
+function initCharMap(){
+  const sel=document.getElementById('charBlock');
+  sel.innerHTML=UNICODE_BLOCKS.map((b,i)=>`<option value="${i}">${b.name} (U+${b.start.toString(16).toUpperCase().padStart(4,'0')}–U+${b.end.toString(16).toUpperCase().padStart(4,'0')})</option>`).join('');
+  sel.addEventListener('change',renderCharGrid);
+  document.getElementById('charSearch').addEventListener('input',renderCharGrid);
+  renderCharGrid();
+}
+function charLabel(cp){
+  if(cp===0x20)return '␠ SP';
+  if(cp===0x7F)return '␡ DEL';
+  if(cp<0x20)return '␀+'+CTRL_NAMES[cp];
+  if(cp>=0x80&&cp<=0x9F){const idx=cp-0x80;return '␀+'+CTRL_NAMES[idx];}
+  return String.fromCodePoint(cp);
+}
+function renderCharGrid(){
+  const sel=document.getElementById('charBlock'),search=document.getElementById('charSearch').value.trim().toLowerCase(),grid=document.getElementById('charGrid'),count=document.getElementById('charCount'),preview=document.getElementById('charPreview');
+  let chars=[];
+  if(search){
+    for(const block of UNICODE_BLOCKS){for(let cp=block.start;cp<=block.end;cp++){try{const ch=String.fromCodePoint(cp);const label=charLabel(cp);if(label.toLowerCase().includes(search)||`U+${cp.toString(16).toUpperCase()}`.includes(search.toUpperCase())||CTRL_NAMES.includes(search.toUpperCase())){chars.push({cp,char:label});if(chars.length>=500)break;}}catch{}}if(chars.length>=500)break;}
+  }else{
+    const blockIdx=parseInt(sel.value);if(isNaN(blockIdx))return;
+    const block=UNICODE_BLOCKS[blockIdx];
+    if(block.end-block.start>2000){for(let cp=block.start;cp<=block.end;cp+=2){try{chars.push({cp,char:charLabel(cp)});}catch{}}}
+    else{for(let cp=block.start;cp<=block.end;cp++){try{chars.push({cp,char:charLabel(cp)});}catch{}}}
+  }
+  preview.style.display='none';
+  grid.innerHTML=chars.map(c=>`<div class="char-cell" data-cp="${c.cp}" title="U+${c.cp.toString(16).toUpperCase().padStart(4,'0')}">${c.char}</div>`).join('');
+  count.textContent=`共 ${chars.length} 个字符`;
+  grid.querySelectorAll('.char-cell').forEach(el=>{el.addEventListener('click',()=>{const cp=parseInt(el.dataset.cp);let ch;try{ch=String.fromCodePoint(cp);}catch{ch='?';}copyText(ch);el.classList.add('copied');setTimeout(()=>el.classList.remove('copied'),500);preview.style.display='block';preview.innerHTML=`<strong>U+${cp.toString(16).toUpperCase().padStart(4,'0')}</strong> — ${escHtml(ch)} <span style="color:var(--text-secondary);font-size:12px">${CTRL_NAMES[cp]||CTRL_NAMES[cp-0x80]||''}</span>`;});});
+}
+function escHtml(s){const d=document.createElement('div');d.appendChild(document.createTextNode(s));return d.innerHTML;}
+
+// ===== Encoding =====
+function encTextToBytes(str){return new TextEncoder().encode(str);}
+function bytesToHex(bytes){return Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join(' ');}
+function encodeText(){
+  const input=document.getElementById('encInput').value;
+  if(!input){document.querySelectorAll('#encResults .enc-value').forEach(el=>el.textContent='');return;}
+  const bytes=encTextToBytes(input);
+  const results={
+    utf8hex:bytesToHex(bytes),utf8bytes:`[${Array.from(bytes).join(', ')}]`,
+    utf16hex:Array.from(input).map(c=>c.charCodeAt(0).toString(16).padStart(4,'0').toUpperCase()).join(' '),
+    base64:btoa(unescape(encodeURIComponent(input))),urlencode:encodeURIComponent(input),
+    htmlent:Array.from(input).map(c=>{const cp=c.codePointAt(0);return cp>127?`&#${cp};`:c;}).join(''),
+    unicode:Array.from(input).map(c=>`\\u${c.codePointAt(0).toString(16).padStart(4,'0').toUpperCase()}`).join(''),
+    codepoints:Array.from(input).map(c=>`U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')}`).join(' '),
+  };
+  document.querySelectorAll('#encResults .enc-value').forEach(el=>{el.textContent=results[el.dataset.key]||'';});
+}
+function decodeString(){
+  const type=document.getElementById('decodeType').value,input=document.getElementById('decodeInput').value.trim(),r=document.getElementById('decodeResult');
+  if(!input){r.style.display='none';return;}
+  try{
+    let text='';
+    switch(type){
+      case'base64':text=decodeURIComponent(escape(atob(input)));break;
+      case'url':text=decodeURIComponent(input);break;
+      case'html':{const ta=document.createElement('textarea');ta.innerHTML=input;text=ta.value;}break;
+      case'unicode':text=input.replace(/\\u([0-9A-Fa-f]{4,6})/g,(_,h)=>String.fromCodePoint(parseInt(h,16)));break;
+      case'hex':text=input.replace(/\s+/g,'').split(/([0-9A-Fa-f]{2})/g).filter(Boolean).map(h=>String.fromCharCode(parseInt(h,16))).join('');break;
+    }
+    r.textContent=text;r.style.display='block';
+  }catch(e){r.textContent='解码失败: '+e.message;r.style.display='block';}
+}
+
+// ===== File Encoding =====
+let encFileData=null;
+function initFileEncoding(){
+  const fi=document.getElementById('encFileInput');
+  fi.addEventListener('change',()=>{
+    const file=fi.files[0];if(!file)return;
+    document.getElementById('encFileName').textContent=`${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+    document.getElementById('encFileZone').classList.add('has-file');
+    const reader=new FileReader();
+    reader.onload=()=>{encFileData=reader.result.split(',')[1]||btoa(reader.result);};
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('encFileBase64Btn').addEventListener('click',()=>{
+    if(!encFileData)return;
+    const r=document.getElementById('encFileResult');r.style.display='block';r.textContent=encFileData;r.innerHTML=`<span style="cursor:pointer" onclick="copyText(this.textContent)">${encFileData}</span><button class="btn btn-sm btn-icon copy-btn" onclick="copyText('${encFileData.replace(/'/g,"\\'")}')">📋</button>`;
+  });
+  document.getElementById('encFileHexBtn').addEventListener('click',()=>{
+    if(!encFileData)return;
+    const hex=Array.from(atob(encFileData)).map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join(' ');
+    const r=document.getElementById('encFileResult');r.style.display='block';r.textContent=hex;r.innerHTML=`<span style="cursor:pointer" onclick="copyText(this.textContent)">${hex}</span><button class="btn btn-sm btn-icon copy-btn" onclick="copyText('${hex.replace(/'/g,"\\'")}')">📋</button>`;
+  });
+}
+
+// ===== Code Sign =====
+let signFileBase64=null;
+function initCodeSign(){
+  const sfi=document.getElementById('signFileInput');
+  sfi.addEventListener('change',()=>{
+    const file=sfi.files[0];if(!file)return;
+    document.getElementById('signFileName').textContent=`${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+    document.getElementById('signFileZone').classList.add('has-file');
+    const reader=new FileReader();
+    reader.onload=()=>{signFileBase64=reader.result.split(',')[1];document.getElementById('signDataInput').placeholder='已选择文件: '+file.name;};
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('signFileBtn').addEventListener('click',signFile);
+  document.getElementById('verifyBtn').addEventListener('click',verifySignature);
+}
+let verifyFileBase64=null;
+function initVerify(){
+  const vfi=document.getElementById('verifyFileInput');
+  vfi.addEventListener('change',()=>{
+    const file=vfi.files[0];if(!file)return;
+    document.getElementById('verifyFileName').textContent=`${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+    document.getElementById('verifyFileZone').classList.add('has-file');
+    const reader=new FileReader();
+    reader.onload=()=>{verifyFileBase64=reader.result.split(',')[1];};
+    reader.readAsDataURL(file);
+  });
+}
+async function signFile(){
+  const data=signFileBase64||btoa(unescape(encodeURIComponent(document.getElementById('signDataInput').value)));
+  const privateKey=document.getElementById('signPrivateKey').value;
+  const algo=document.getElementById('signAlgo').value;
+  const passphrase=document.getElementById('signPassphrase').value;
+  const tsa=document.getElementById('signTsa').value;
+  if(!data||!privateKey){alert('请选择文件或输入数据，并填写私钥');return;}
+  const btn=document.getElementById('signFileBtn');btn.classList.add('loading');btn.textContent='签名中...';
+  try{
+    const body={data,privateKey,algorithm:algo,passphrase};
+    if(tsa)body.tsaUrl=tsa;
+    const resp=await authedFetch('/api/utils/sign-file',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const json=await resp.json();
+    if(json.code===200){
+      document.getElementById('signFileSignature').innerHTML=`<span onclick="copyText(this.textContent)" style="cursor:pointer">${json.data.signature}</span><button class="btn btn-sm btn-icon copy-btn" onclick="copyText('${json.data.signature.replace(/'/g,"\\'")}')">📋</button>`;
+      document.getElementById('signFileHex').innerHTML=`<span onclick="copyText(this.textContent)" style="cursor:pointer">${json.data.signatureHex}</span><button class="btn btn-sm btn-icon copy-btn" onclick="copyText('${json.data.signatureHex.replace(/'/g,"\\'")}')">📋</button>`;
+      let extra='';
+      if(json.data.timestamp)extra+=`<span style="font-size:12px;color:var(--text-tertiary);margin-left:8px;">时间戳: ${new Date(json.data.timestamp).toLocaleString()}</span>`;
+      if(json.data.certExpiry)extra+=`<span style="font-size:12px;color:var(--text-tertiary);margin-left:8px;">证书到期: ${new Date(json.data.certExpiry).toLocaleString()}</span>`;
+      document.getElementById('signFileVerified').innerHTML=`<span class="badge badge-ok">✓ 自验证通过</span> <span style="font-size:12px;color:var(--text-tertiary);margin-left:8px;">算法: ${json.data.algorithm}</span>${extra}`;
+      document.getElementById('signFileResult').style.display='block';
+    }else{alert('签名失败: '+json.message);}
+  }catch(e){alert('请求失败: '+e.message);}
+  btn.classList.remove('loading');btn.textContent='签名';
+}
+async function verifySignature(){
+  const data=verifyFileBase64;
+  const publicKey=document.getElementById('verifyPublicKey').value;
+  const signature=document.getElementById('verifySignature').value;
+  const algo=document.getElementById('verifyAlgo').value;
+  if(!data||!publicKey||!signature){alert('请选择文件、填写公钥和签名');return;}
+  const btn=document.getElementById('verifyBtn');btn.classList.add('loading');btn.textContent='验证中...';
+  try{
+    const resp=await authedFetch('/api/utils/verify-signature',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data,publicKey,signature,algorithm:algo})});
+    const json=await resp.json();
+    if(json.code===200){
+      const r=document.getElementById('verifyResult');r.style.display='block';
+      r.innerHTML=json.data.valid
+        ?`<span class="badge badge-ok">✓ 签名验证通过</span><p style="margin-top:8px;font-size:13px;color:var(--success);">文件签名有效，未被篡改。</p>`
+        :`<span class="badge badge-fail">✗ 签名验证失败</span><p style="margin-top:8px;font-size:13px;color:var(--danger);">文件签名无效或文件已被修改。</p>`;
+    }else{alert('验证失败: '+json.message);}
+  }catch(e){alert('请求失败: '+e.message);}
+  btn.classList.remove('loading');btn.textContent='验证签名';
+}
+
+// ===== Certificate =====
+async function generateCert(){
+  const btn=document.getElementById('certBtn'),r=document.getElementById('certResult');btn.classList.add('loading');btn.textContent='生成中...';
+  try{
+    const resp=await authedFetch('/api/utils/certificate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      commonName:document.getElementById('certCN').value,organization:document.getElementById('certOrg').value,
+      country:document.getElementById('certCountry').value,daysValid:parseInt(document.getElementById('certDays').value),
+      keySize:document.getElementById('certKeySize').value,
+    })});
+    const json=await resp.json();
+    if(json.code===200){
+      const esc= s=>s.replace(/`/g,'\\`').replace(/\$/g,'\\$');
+      document.getElementById('certCrt').innerHTML=`<pre style="margin:0;font-family:inherit;">${json.data.certificate}</pre><button class="btn btn-sm btn-icon copy-btn" onclick="copyText(document.getElementById('certCrt').querySelector('pre').textContent)">📋</button>`;
+      document.getElementById('certKey').innerHTML=`<pre style="margin:0;font-family:inherit;">${json.data.privateKey}</pre><button class="btn btn-sm btn-icon copy-btn" onclick="copyText(document.getElementById('certKey').querySelector('pre').textContent)">📋</button>`;
+      r.style.display='block';
+    }else{alert('生成失败: '+json.message);}
+  }catch(e){alert('请求失败: '+e.message);}
+  btn.classList.remove('loading');btn.textContent='生成证书';
+}
+
+// ===== Crypto (Encrypt/Decrypt) =====
+let encryptFileBase64=null,decryptFileBase64=null;
+function initCrypto(){
+  // Encrypt file
+  const efi=document.getElementById('encryptFileInput');
+  efi.addEventListener('change',()=>{
+    const file=efi.files[0];if(!file)return;
+    document.getElementById('encryptFileName').textContent=`${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+    document.getElementById('encryptFileZone').classList.add('has-file');
+    const reader=new FileReader();
+    reader.onload=()=>{encryptFileBase64=reader.result;};
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('encryptBtn').addEventListener('click',encryptData);
+  // Decrypt file
+  const dfi=document.getElementById('decryptFileInput');
+  dfi.addEventListener('change',()=>{
+    const file=dfi.files[0];if(!file)return;
+    document.getElementById('decryptFileName').textContent=`${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+    document.getElementById('decryptFileZone').classList.add('has-file');
+    const reader=new FileReader();
+    reader.onload=()=>{decryptFileBase64=reader.result;};
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('decryptBtn').addEventListener('click',decryptData);
+  // Download buttons
+  document.getElementById('encryptDownloadBtn').addEventListener('click',()=>{
+    const data=document.getElementById('encryptOutput').textContent;
+    if(!data)return;
+    const blob=new Blob([atob(data)],{type:'application/octet-stream'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='encrypted.enc';a.click();
+  });
+  document.getElementById('decryptDownloadBtn').addEventListener('click',()=>{
+    const data=document.getElementById('decryptOutput').textContent;
+    if(!data)return;
+    const bytes=new Uint8Array(atob(data).split('').map(c=>c.charCodeAt(0)));
+    const blob=new Blob([bytes]);
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='decrypted.bin';a.click();
+  });
+}
+async function encryptData(){
+  const textMode=document.querySelector('#tab-crypto .mode-content[data-mode="encrypt"] .mode-content.active[data-submode]');
+  const isText=textMode&&textMode.dataset.submode==='text';
+  let data;
+  if(isText){
+    const text=document.getElementById('encryptText').value;
+    if(!text){alert('请输入要加密的文本');return;}
+    data=btoa(unescape(encodeURIComponent(text)));
+  }else{
+    if(!encryptFileBase64){alert('请选择要加密的文件');return;}
+    data=encryptFileBase64.split(',')[1];
+  }
+  const password=document.getElementById('encryptPassword').value;
+  if(!password){alert('请输入密码');return;}
+  const btn=document.getElementById('encryptBtn');btn.classList.add('loading');btn.textContent='加密中...';
+  try{
+    const resp=await authedFetch('/api/utils/encrypt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data,password})});
+    const json=await resp.json();
+    if(json.code===200){
+      const out=document.getElementById('encryptOutput');
+      out.innerHTML=`<span onclick="copyText(this.textContent)" style="cursor:pointer">${json.data.encrypted}</span><button class="btn btn-sm btn-icon copy-btn" onclick="copyText('${json.data.encrypted.replace(/'/g,"\\'")}')">📋</button>`;
+      document.getElementById('encryptResult').style.display='block';
+    }else{alert('加密失败: '+json.message);}
+  }catch(e){alert('请求失败: '+e.message);}
+  btn.classList.remove('loading');btn.textContent='加密';
+}
+async function decryptData(){
+  const textMode=document.querySelector('#tab-crypto .mode-content[data-mode="decrypt"] .mode-content.active[data-submode]');
+  const isText=textMode&&textMode.dataset.submode==='text';
+  let encrypted;
+  if(isText){
+    encrypted=document.getElementById('decryptText').value;
+    if(!encrypted){alert('请输入要解密的密文');return;}
+  }else{
+    if(!decryptFileBase64){alert('请选择要解密的文件');return;}
+    encrypted=decryptFileBase64.split(',')[1];
+  }
+  const password=document.getElementById('decryptPassword').value;
+  if(!password){alert('请输入密码');return;}
+  const btn=document.getElementById('decryptBtn');btn.classList.add('loading');btn.textContent='解密中...';
+  try{
+    const resp=await authedFetch('/api/utils/decrypt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({encrypted,password})});
+    const json=await resp.json();
+    if(json.code===200){
+      const out=document.getElementById('decryptOutput');
+      const textOut=document.getElementById('decryptTextOutput');
+      out.innerHTML=`<span onclick="copyText(this.textContent)" style="cursor:pointer">${json.data.decrypted}</span><button class="btn btn-sm btn-icon copy-btn" onclick="copyText('${json.data.decrypted.replace(/'/g,"\\'")}')">📋</button>`;
+      try{
+        const decoded=decodeURIComponent(escape(atob(json.data.decrypted)));
+        textOut.textContent=decoded;
+        textOut.parentElement.style.display='block';
+      }catch{textOut.parentElement.style.display='none';}
+      document.getElementById('decryptResult').style.display='block';
+    }else{alert('解密失败: '+json.message);}
+  }catch(e){alert('请求失败: '+e.message);}
+  btn.classList.remove('loading');btn.textContent='解密';
+}
+
+// ===== Calculator (重构) =====
+let calcState={expr:'',display:'',result:'0',base:'DEC'};
+function initCalc(){
+  document.getElementById('calcBase').addEventListener('change',()=>{
+    calcState.base=document.getElementById('calcBase').value;
+    const vi=document.getElementById('calcValue');
+    if(vi.value) updateConversions(vi.value);
+    updateCalcDisplay();
+  });
+  document.getElementById('calcValue').addEventListener('input',function(){
+    updateConversions(this.value||'0');
+  });
+}
+function toggleCalcMode(){
+  const mode=document.getElementById('calcMode').value;
+  document.getElementById('calcGridStandard').style.display=mode==='standard'?'grid':'none';
+  document.getElementById('calcGridScientific').style.display=mode==='scientific'?'grid':'none';
+}
+function parseNum(s,base){
+  if(!s||s==='')return NaN;
+  s=s.replace(/_/g,'').trim();
+  if(base==='BIN') return parseInt(s,2);
+  if(base==='OCT') return parseInt(s,8);
+  if(base==='HEX') return parseInt(s,16);
+  return parseFloat(s);
+}
+function updateConversions(val){
+  if(!val||val==='')val='0';
+  try{
+    const n=parseNum(val,calcState.base);
+    if(isNaN(n)) throw 'NaN';
+    const isInt=Number.isInteger(n)&&n>=0;
+    document.getElementById('convBin').textContent=isInt?n.toString(2):'—';
+    document.getElementById('convOct').textContent=isInt?'0'+n.toString(8):'—';
+    document.getElementById('convDec').textContent=n.toString();
+    document.getElementById('convHex').textContent=isInt?n.toString(16).toUpperCase():(n<0?'-'+(-n).toString(16).toUpperCase():'—');
+  }catch{
+    document.getElementById('convBin').textContent='—';
+    document.getElementById('convOct').textContent='—';
+    document.getElementById('convDec').textContent='—';
+    document.getElementById('convHex').textContent='—';
+  }
+}
+function updateCalcDisplay(){
+  const exprEl=document.getElementById('calcExpr');
+  exprEl.textContent=calcState.display||calcState.expr||'';
+  document.getElementById('calcResult').textContent=calcState.result;
+}
+function evalExpr(expr){
+  if(!expr||expr==='')return NaN;
+  try{
+    let js=expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+    const base=document.getElementById('calcBase').value;
+    // Replace scientific notation literals (e.g. 1e5, 2.5E-3) before per-digit conversion
+    js=js.replace(/(\d+\.?\d*)[eE][+-]?\d+/g,m=>String(Number(m)));
+    js=js.replace(/([0-9A-Fa-f.]+)/g,m=>{
+      if(/^[+\-*/()&|^.]+$/.test(m))return m;
+      const n=parseNum(m,base);
+      return isNaN(n)?'NaN':n.toString();
+    });
+    const r=Function('"use strict";return ('+js+')')();
+    if(typeof r==='number'&&!isFinite(r))return '错误';
+    return Math.abs(r)>=1e15?r.toExponential(6):r.toString();
+  }catch{return '错误';}
+}
+function calcButtonClick(cmd){
+  const vi=document.getElementById('calcValue');
+  if(cmd==='C'){
+    calcState={expr:'',display:'',result:'0',base:calcState.base};
+    vi.value='';updateCalcDisplay();updateConversions('0');return;
+  }
+  if(cmd==='<-'){
+    if(calcState.display){
+      calcState.display=calcState.display.slice(0,-1);
+      updateCalcDisplay();
+    }else{
+      vi.value=vi.value.slice(0,-1);
+      updateConversions(vi.value||'0');
+    }
+    return;
+  }
+  // Scientific functions - evaluate immediately
+  const sciFuncs=['sin','cos','tan','log','ln','sqrt','abs'];
+  if(sciFuncs.includes(cmd)){
+    const base=document.getElementById('calcBase').value;
+    const val=parseFloat(vi.value||calcState.result||'0');
+    if(isNaN(val))return;
+    let result;
+    switch(cmd){
+      case'sin':result=Math.sin(val);break;
+      case'cos':result=Math.cos(val);break;
+      case'tan':result=Math.tan(val);break;
+      case'log':result=Math.log10(val);break;
+      case'ln':result=Math.log(val);break;
+      case'sqrt':result=Math.sqrt(val);break;
+      case'abs':result=Math.abs(val);break;
+    }
+    calcState.result=result.toString();
+    calcState.display=cmd+'('+(vi.value||calcState.result||'0')+')';
+    vi.value=result.toString();
+    updateCalcDisplay();updateConversions(result.toString());return;
+  }
+  // Constants
+  if(cmd==='pi'){vi.value+=Math.PI.toFixed(10);updateConversions(vi.value);return;}
+  if(cmd==='e'){vi.value+=Math.E.toFixed(10);updateConversions(vi.value);return;}
+  // Power
+  if(cmd==='²'){const v=parseFloat(vi.value||'0');const r=v*v;vi.value=r.toString();updateConversions(vi.value);return;}
+  if(cmd==='³'){const v=parseFloat(vi.value||'0');const r=v*v*v;vi.value=r.toString();updateConversions(vi.value);return;}
+  if(cmd==='pow'){calcState.display=(calcState.display||vi.value||'0')+'^';calcState.expr=calcState.display;vi.value='';updateCalcDisplay();return;}
+  if(cmd==='!'){
+    const v=parseInt(vi.value||'0');
+    if(v<0||v>170){alert('超出范围 (0-170)');return;}
+    let r=1;for(let i=2;i<=v;i++)r*=i;
+    vi.value=r.toString();updateConversions(vi.value);return;
+  }
+  if(cmd==='%'){
+    const cur=parseFloat(vi.value||'0');
+    vi.value=(cur/100).toString();updateConversions(vi.value);return;
+  }
+  if(cmd==='='){
+    // If display already contains an evaluated scientific fn, use current value
+    if(calcState.display&&/^(sin|cos|tan|log|ln|sqrt|abs)\(/.test(calcState.display)){
+      calcState.result=vi.value||'0';calcState.display='';updateCalcDisplay();updateConversions(calcState.result);return;
+    }
+    let disp=calcState.display?calcState.display+vi.value:(vi.value||'0');
+    disp=disp.replace(/\^/g,'**');
+    const result=evalExpr(disp);
+    calcState.result=result;calcState.expr=disp;calcState.display='';
+    vi.value=result;updateCalcDisplay();updateConversions(result);return;
+  }
+  if(['+','-','×','÷','&','|','^','(',')'].includes(cmd)){
+    // Handle pow chaining
+    const cur=(calcState.display||vi.value||'0');
+    calcState.display=cur+cmd;
+    vi.value='';
+    updateCalcDisplay();
+  }else{
+    vi.value+=cmd;updateConversions(vi.value);
+  }
+}
+
+// ===== Checksum =====
+let hashFileBase64=null;
+function initChecksum(){
+  document.getElementById('hashBtn').addEventListener('click',calculateHash);
+  const hfi=document.getElementById('hashFileInput');
+  hfi.addEventListener('change',()=>{
+    const file=hfi.files[0];if(!file)return;
+    document.getElementById('hashFileName').textContent=`${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+    document.getElementById('hashFileZone').classList.add('has-file');
+    const reader=new FileReader();
+    reader.onload=()=>{hashFileBase64=reader.result;};
+    reader.readAsDataURL(file);
+  });
+}
+async function calculateHash(){
+  const textMode=document.querySelector('#tab-checksum .mode-content.active[data-mode="text"]');
+  const isText=!!textMode;
+  let data;
+  if(isText){
+    const text=document.getElementById('hashText').value;
+    if(!text){alert('请输入文本');return;}
+    data=btoa(unescape(encodeURIComponent(text)));
+  }else{
+    if(!hashFileBase64){alert('请选择文件');return;}
+    data=hashFileBase64.split(',')[1];
+  }
+  const algo=document.getElementById('hashAlgo').value;
+  const btn=document.getElementById('hashBtn');btn.classList.add('loading');btn.textContent='计算中...';
+  try{
+    const resp=await authedFetch('/api/utils/hash',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data,algorithm:algo})});
+    const json=await resp.json();
+    if(json.code===200){
+      document.getElementById('hashResultLabel').textContent=json.data.algorithm;
+      const out=document.getElementById('hashOutput');
+      out.innerHTML=`<span onclick="copyText(this.textContent)" style="cursor:pointer">${json.data.hash.toLowerCase()}</span><button class="btn btn-sm btn-icon copy-btn" onclick="copyText('${json.data.hash.toLowerCase().replace(/'/g,"\\'")}')">📋</button>`;
+      document.getElementById('hashResult').style.display='block';
+    }else{alert('计算失败: '+json.message);}
+  }catch(e){alert('请求失败: '+e.message);}
+  btn.classList.remove('loading');btn.textContent='计算哈希';
+}
+
+// ===== Translation =====
+async function doTranslate(){
+  const text=document.getElementById('transText').value,source=document.getElementById('transSource').value,target=document.getElementById('transTarget').value,btn=document.getElementById('transBtn'),status=document.getElementById('transStatus');
+  if(!text){alert('请输入要翻译的文本');return;}
+  btn.classList.add('loading');btn.textContent='翻译中...';status.textContent='正在翻译...';
+  try{
+    const resp=await authedFetch('/api/utils/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,sourceLang:source,targetLang:target})});
+    const json=await resp.json();
+    if(json.code===200){
+      document.getElementById('transResult').value=json.data.translatedText;
+      status.textContent=json.data.detectedLanguage?`✓ 翻译完成（检测到语言: ${json.data.detectedLanguage}）`:'✓ 翻译完成';
+    }else{status.textContent='✗ '+json.message;}
+  }catch(e){status.textContent='✗ 请求失败: '+e.message;}
+  btn.classList.remove('loading');btn.textContent='翻译';
+}
+
+// ===== 16进制查看器 =====
+let hexFileArrayBuffer = null, hexFileBase64 = null, hexFileSize = 0, hexFileName = '';
+let hexAnalyzeResult = null;
+let hexScrollRAF = null;
+const HEX_ROW_BYTES = 16;
+const HEX_KEEP_FIRST = 300;
+const HEX_KEEP_LAST = 300;
+const HEX_VIEW_BUFFER = 5;
+
+function initHex() {
+  const fi = document.getElementById('hexFileInput');
+  fi.addEventListener('change', async () => {
+    const file = fi.files[0]; if (!file) return;
+    hexFileName = file.name;
+    document.getElementById('hexFileName').textContent = `${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+    document.getElementById('hexFileZone').classList.add('has-file');
+    if (file.size > 50*1024*1024) { alert('文件超过 50MB 限制'); return; }
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      hexFileArrayBuffer = e.target.result;
+      hexFileSize = hexFileArrayBuffer.byteLength;
+      hexFileBase64 = arrayBufferToBase64(hexFileArrayBuffer);
+      hexSelectedOffset = -1;
+      hexDisasmOffsets = [];
+      hexPeVa2Off = null;
+      document.getElementById('hexViewer').style.display = 'block';
+      const dump = document.getElementById('hexDump');
+      dump.addEventListener('scroll', onHexScroll);
+      // Delegated click: hex byte → select
+      dump.addEventListener('click', e => {
+        const sp = e.target.closest('span[data-offset]');
+        if (!sp) return;
+        const off = parseInt(sp.dataset.offset);
+        hexSelectedOffset = off;
+        renderHexDump();
+        highlightDisasmAt(off);
+      });
+      // Delegated dblclick: hex byte → edit
+      dump.addEventListener('dblclick', e => {
+        const sp = e.target.closest('span[data-offset]');
+        if (!sp) return;
+        if (!hexFileArrayBuffer) return;
+        const off = parseInt(sp.dataset.offset);
+        const cur = new Uint8Array(hexFileArrayBuffer)[off];
+        const val = prompt(`编辑偏移 0x${off.toString(16)} 的字节值 (00-FF):`, cur.toString(16).padStart(2, '0'));
+        if (val !== null && /^[0-9a-fA-F]{2}$/.test(val)) {
+          new Uint8Array(hexFileArrayBuffer)[off] = parseInt(val, 16);
+          renderHexDump();
+        }
+      });
+      renderHexDump();
+      await loadHexPreview();
+    };
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+function arrayBufferToBase64(buf) {
+  const bytes = new Uint8Array(buf); let b = '';
+  for (let i = 0; i < bytes.length; i++) b += String.fromCharCode(bytes[i]);
+  return btoa(b);
+}
+
+// PE virtual address → file offset mapping
+let hexPeVa2Off = null;
+function initPeMapping(buf) {
+  const v = new DataView(buf);
+  if (v.getUint16(0) !== 0x5A4D) return null;
+  const peOff = v.getUint32(0x3C, true);
+  if (v.getUint32(peOff) !== 0x00004550) return null;
+  const coff = peOff + 4;
+  const numSec = v.getUint16(coff + 2, true);
+  const optHdrSz = v.getUint16(coff + 16, true);
+  const secOff = coff + 20 + optHdrSz;
+  const secs = [];
+  for (let i = 0; i < numSec; i++) {
+    const s = secOff + i * 40;
+    secs.push({ va: v.getUint32(s + 12, true), raw: v.getUint32(s + 20, true), sz: v.getUint32(s + 16, true) });
+  }
+  return function(va) {
+    for (const s of secs) {
+      if (va >= s.va && va < s.va + s.sz) return s.raw + (va - s.va);
+    }
+    return -1;
+  };
+}
+
+let hexSelectedOffset = -1;
+let hexDisasmOffsets = [];
+
+function onHexScroll() {
+  if (hexScrollRAF) return;
+  hexScrollRAF = requestAnimationFrame(() => {
+    hexScrollRAF = null;
+    renderHexDump();
+  });
+}
+
+function renderHexDump() {
+  const el = document.getElementById('hexDump');
+  if (!el || !hexFileArrayBuffer) return;
+  const view = new DataView(hexFileArrayBuffer);
+  const totalBytes = hexFileSize;
+  const totalRows = Math.ceil(totalBytes / HEX_ROW_BYTES);
+  const ROW_HEIGHT = 19.2;
+  const scrollTop = el.scrollTop;
+  const clientH = el.clientHeight;
+
+  const keepFirstRows = Math.ceil(HEX_KEEP_FIRST / HEX_ROW_BYTES);
+  const keepLastRows = Math.ceil(HEX_KEEP_LAST / HEX_ROW_BYTES);
+  const viewStartRow = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - HEX_VIEW_BUFFER);
+  const viewEndRow = Math.min(totalRows, Math.ceil((scrollTop + clientH) / ROW_HEIGHT) + HEX_VIEW_BUFFER);
+
+  const ranges = [];
+  if (keepFirstRows > 0) ranges.push({ start: 0, end: keepFirstRows });
+  const midS = Math.max(viewStartRow, keepFirstRows);
+  const midE = Math.min(viewEndRow, totalRows - keepLastRows);
+  if (midS < midE) ranges.push({ start: midS, end: midE });
+  if (keepLastRows > 0 && totalRows - keepLastRows > (ranges.length ? ranges[ranges.length-1].end : 0))
+    ranges.push({ start: Math.max(totalRows - keepLastRows, midE), end: totalRows });
+
+  let html = '<div style="color:var(--text-tertiary);">  Offset   00 01 02 03 04 05 06 07  08 09 0A 0B 0C 0D 0E 0F   ASCII<br>  ------  -----------------------------------------------  ----------------</div>';
+  let prevEnd = 0;
+  for (const range of ranges) {
+    const pad = range.start - prevEnd;
+    if (pad > 0) html += `<div style="height:${pad * ROW_HEIGHT}px"></div>`;
+    for (let r = range.start; r < range.end; r++) {
+      const baseOff = r * HEX_ROW_BYTES;
+      const off = baseOff.toString(16).padStart(8, '0');
+      let h1 = '', h2 = '', ascii = '';
+      for (let j = 0; j < 16; j++) {
+        const idx = baseOff + j;
+        if (idx < totalBytes) {
+          const b = view.getUint8(idx);
+          const cls = hexSelectedOffset === idx ? ' class="hex-byte-hl"' : ' class="hex-byte"';
+          const hex = `<span data-offset="${idx}"${cls}>${b.toString(16).padStart(2, '0')}</span>`;
+          if (j < 8) h1 += hex + ' ';
+          else h2 += hex + ' ';
+          ascii += b >= 32 && b <= 126 ? String.fromCharCode(b) : '.';
+        } else {
+          if (j < 8) h1 += '   '; else h2 += '   '; ascii += ' ';
+        }
+      }
+      html += `<div style="height:${ROW_HEIGHT}px;line-height:${ROW_HEIGHT}px;">  ${off}  ${h1} ${h2}  ${ascii}</div>`;
+    }
+    prevEnd = range.end;
+  }
+  const remaining = totalRows - prevEnd;
+  if (remaining > 0) html += `<div style="height:${remaining * ROW_HEIGHT}px"></div>`;
+  if (viewEndRow >= totalRows - keepLastRows) {
+    html += `<div style="height:${ROW_HEIGHT}px;line-height:${ROW_HEIGHT}px;color:var(--text-tertiary);">  -- 已加载全部 ${totalBytes} 字节 --</div>`;
+  }
+  el.innerHTML = html;
+}
+
+function highlightDisasmAt(fileOff) {
+  const content = document.getElementById('disasmContent');
+  if (!content || !hexDisasmOffsets.length) return;
+  const container = document.getElementById('disasmContainer');
+  let best = -1, bestDist = Infinity;
+  for (let i = 0; i < hexDisasmOffsets.length; i++) {
+    const d = Math.abs(hexDisasmOffsets[i] - fileOff);
+    if (d < bestDist) { bestDist = d; best = i; }
+  }
+  if (best < 0) return;
+  const ROW_H = 16.5;
+  const targetScroll = best * ROW_H - container.clientHeight / 3;
+  container.scrollTop = Math.max(0, targetScroll);
+  renderDisasm();
+}
+
+function hexEditByte(off, val) {
+  new Uint8Array(hexFileArrayBuffer)[off] = parseInt(val, 16);
+  renderHexDump();
+}
+
+function exportHexFile() {
+  const blob = new Blob([hexFileArrayBuffer], { type: 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = hexFileName || 'export.bin';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+async function loadHexPreview() {
+  const el = document.getElementById('hexPreview');
+  el.innerHTML = '<div style="color:var(--text-tertiary);padding:20px;text-align:center;">分析中...</div>';
+  const mode = document.getElementById('hexPreviewMode').value;
+  try {
+    const resp = await authedFetch('/api/utils/hex-analyze', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fileData: hexFileBase64, fileName: hexFileName, previewMode: mode })
+    });
+    const json = await resp.json();
+    if (json.code !== 200) { el.innerHTML = '<div style="color:var(--danger);padding:20px;">分析失败: '+json.message+'</div>'; return; }
+    hexAnalyzeResult = json.data;
+    const d = json.data;
+    document.getElementById('hexInfo').style.display = 'block';
+    document.getElementById('hexInfo').innerHTML = `<strong>${escHtml(hexFileName)}</strong> — 类型: ${d.fileType} (${d.format}) | 大小: ${formatSize(d.size)}`;
+    document.getElementById('hexFileType').textContent = '类型: '+d.fileType+' ('+d.format+')';
+    document.getElementById('hexFileSize').textContent = '大小: '+formatSize(d.size);
+    renderHexPreview(d.preview, mode);
+  } catch(e) { el.innerHTML = '<div style="color:var(--danger);padding:20px;">请求失败: '+e.message+'</div>'; }
+}
+
+let hexArchivePath = [];
+
+function renderHexPreview(p, mode) {
+  const el = document.getElementById('hexPreview');
+  if (!p) { el.innerHTML = '<div style="color:var(--text-tertiary);padding:20px;text-align:center;">无预览</div>'; return; }
+  if (!p.type) { console.log('renderHexPreview: p.type is empty, p=', p); }
+  const t = mode === 'auto' ? p.type : mode;
+  switch (t) {
+    case 'text':
+      if (p.type === 'image' && mode !== 'text') {
+        el.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;min-height:280px;padding:8px;"><img src="data:${p.mime};base64,${hexFileBase64}" style="max-width:100%;max-height:400px;object-fit:contain;border-radius:4px;"></div>`;
+      } else {
+        const content = p.content || (hexFileArrayBuffer ? arrayBufferToText(hexFileArrayBuffer) : '');
+        el.innerHTML = `<div style="margin-bottom:4px;font-size:11px;color:var(--text-tertiary);">文本模式${p.encoding?' | 编码: '+p.encoding:''}</div>`+
+          `<textarea style="width:100%;height:100%;min-height:280px;border:none;resize:none;background:var(--bg-input);color:var(--text-primary);font-family:'Cascadia Code','JetBrains Mono','Consolas',monospace;font-size:12px;padding:8px;" readonly>${escHtml(content)}</textarea>`;
+      }
+      break;
+    case 'hex':
+      el.innerHTML = `<div style="color:var(--text-tertiary);padding:20px;text-align:center;">切换到十六进制视图查看原始字节</div>`;
+      break;
+    case 'image':
+      if (p.type === 'image' || p.mime) {
+        el.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;min-height:280px;padding:8px;"><img src="data:${p.mime||'image/png'};base64,${hexFileBase64}" style="max-width:100%;max-height:400px;object-fit:contain;border-radius:4px;"></div>`;
+      } else {
+        el.innerHTML = '<div style="color:var(--text-tertiary);padding:20px;text-align:center;">该文件不是图片格式</div>';
+      }
+      break;
+    case 'executable':
+      el.innerHTML = `<div style="padding:12px;">
+        <div style="margin-bottom:8px;"><span class="badge badge-ok">${p.format||'—'}</span> <span class="badge badge-ok">${p.arch||'—'}</span></div>
+        <button class="btn btn-sm btn-primary" onclick="doDecompile()">🔍 反编译</button>
+        <div id="decompileResult" style="margin-top:8px;font-size:12px;"></div>
+        </div>`;
+      break;
+    case 'archive':
+      if (p.type === 'archive') {
+        el.innerHTML = `<div style="padding:8px;font-size:12px;">
+          <div style="font-weight:600;margin-bottom:4px;">📦 ${p.format.toUpperCase()} — ${(p.flat||[]).length} 个条目</div>
+          <div style="margin-bottom:4px;color:var(--text-secondary);font-size:11px;">
+            <a href="#" onclick="hexArchivePath=[];renderHexPreview(hexAnalyzeResult.preview,document.getElementById('hexPreviewMode').value);return false;" style="color:var(--accent);">/</a>
+            ${hexArchivePath.length ? ' / ' + hexArchivePath.join(' / ') : ''}
+          </div>
+          <div id="archiveEntries" style="max-height:300px;overflow-y:auto;">${renderArchiveTree(p, hexArchivePath)}</div>
+          </div>`;
+      } else {
+        el.innerHTML = '<div style="color:var(--text-tertiary);padding:20px;text-align:center;">该文件不是归档格式</div>';
+      }
+      break;
+    default:
+      el.innerHTML = '<div style="color:var(--text-tertiary);padding:20px;text-align:center;">无法识别该文件格式，请手动选择预览模式</div>';
+  }
+}
+
+function arrayBufferToText(buf) {
+  try { return new TextDecoder().decode(buf); } catch { return ''; }
+}
+
+function renderArchiveTree(p, pathParts) {
+  const prefix = pathParts.length ? pathParts.join('/') + '/' : '';
+  const filtered = p.flat.filter(e => {
+    const rel = e.name.replace(/\\/g, '/');
+    if (!rel.startsWith(prefix)) return false;
+    const rest = rel.slice(prefix.length).split('/').filter(Boolean);
+    return rest.length === 1;
+  });
+  let html = '';
+  const dirs = new Set();
+  for (const e of filtered) {
+    const rel = e.name.replace(/\\/g, '/').slice(prefix.length).split('/').filter(Boolean)[0];
+    if (!rel) continue;
+    if (e.isDir || e.name.endsWith('/')) {
+      if (!dirs.has(rel)) { dirs.add(rel); html += `<div style="padding:2px 4px;cursor:pointer;display:flex;gap:6px;" onclick="hexArchivePath.push('${escHtml(rel)}');renderHexPreview(hexAnalyzeResult.preview,document.getElementById('hexPreviewMode').value)"><span>📁</span><span>${escHtml(rel)}/</span></div>\n`; }
+    } else {
+      html += `<div style="padding:2px 4px;display:flex;gap:8px;border-bottom:1px solid var(--border);"><span style="color:var(--text-secondary);flex-shrink:0;">${e.size?formatSize(e.size):'—'}</span><span>📄 ${escHtml(rel)}</span></div>\n`;
+    }
+  }
+  if (!html) html = '<div style="color:var(--text-tertiary);padding:8px;">（空目录）</div>';
+  return html;
+}
+
+async function doDecompile() {
+  const el = document.getElementById('decompileResult');
+  if (!el) return;
+  el.innerHTML = '<span style="color:var(--text-tertiary);">反编译中...</span>';
+  try {
+    const resp = await authedFetch('/api/utils/decompile', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fileData: hexFileBase64, fileName: hexFileName })
+    });
+    const json = await resp.json();
+    if (json.code !== 200) { el.innerHTML = '<span style="color:var(--danger);">失败: '+json.message+'</span>'; return; }
+    if (json.data.disassembly) {
+      const rawLines = json.data.disassembly.split('\n');
+      const disasmLines = rawLines.map(line => {
+        const parts = line.split('\t');
+        if (parts.length >= 3) return parts[0] + '\t' + parts.slice(2).join('\t');
+        return line;
+      });
+      // Build virtual address → file offset mapping
+      hexPeVa2Off = initPeMapping(hexFileArrayBuffer);
+      // Extract addresses from objdump output
+      hexDisasmOffsets = [];
+      let addrMin = Infinity, addrMax = -Infinity;
+      const addrList = [];
+      for (const line of rawLines) {
+        const m = line.match(/^\s*([0-9a-f]+):/i);
+        if (m) {
+          const va = parseInt(m[1], 16);
+          addrList.push(va);
+          if (va < addrMin) addrMin = va;
+          if (va > addrMax) addrMax = va;
+        } else {
+          addrList.push(-1);
+        }
+      }
+      if (hexPeVa2Off) {
+        for (const va of addrList) {
+          hexDisasmOffsets.push(va >= 0 ? hexPeVa2Off(va) : -1);
+        }
+      } else if (addrMin < addrMax && hexFileSize > 0) {
+        // Position-based fallback for non-PE (ELF, etc.)
+        const fileRange = hexFileSize;
+        const addrRange = addrMax - addrMin;
+        for (const va of addrList) {
+          hexDisasmOffsets.push(va >= 0 ? Math.round((va - addrMin) / addrRange * fileRange) : -1);
+        }
+      } else {
+        hexDisasmOffsets = addrList.map(() => -1);
+      }
+      el.innerHTML = `<div style="font-size:11px;color:var(--text-tertiary);margin-bottom:4px;">工具: ${json.data.tool} (${disasmLines.length} 行)</div>`+
+        `<div id="disasmContainer" style="font-family:'Cascadia Code','JetBrains Mono','Consolas',monospace;font-size:11px;white-space:pre;background:var(--bg-input);border-radius:4px;overflow:auto;max-height:400px;"><div id="disasmContent"></div></div>`;
+      disasmData = { lines: disasmLines };
+      const dc = document.getElementById('disasmContainer');
+      renderDisasm();
+      dc.addEventListener('scroll', () => {
+        if (disasmRAF) return;
+        disasmRAF = requestAnimationFrame(() => { disasmRAF = null; renderDisasm(); });
+      });
+      // Delegated click on disasm lines
+      dc.addEventListener('click', e => {
+        const el = e.target.closest('.disasm-line');
+        if (!el) return;
+        const off = parseInt(el.dataset.offset);
+        if (off >= 0) {
+          hexSelectedOffset = off;
+          renderDisasm();
+          renderHexDump();
+          const hexEl = document.getElementById('hexDump');
+          if (hexEl) {
+            const ROW_HEIGHT = 19.2;
+            const targetRow = Math.floor(off / HEX_ROW_BYTES);
+            hexEl.scrollTop = targetRow * ROW_HEIGHT - hexEl.clientHeight / 3;
+          }
+        }
+      });
+    } else if (json.data.missingDependency) {
+      el.innerHTML = `<div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;white-space:pre-wrap;">${escHtml(json.data.depHint)}</div>`+
+        `<button class="btn" onclick="installDecompDep('${json.data.depPackage}')">📦 自动安装 ${json.data.depName}</button>`;
+    } else {
+      el.innerHTML = `<div style="font-size:12px;color:var(--text-secondary);white-space:pre-wrap;">${escHtml(json.data.hint||'')}</div>`;
+    }
+  } catch(e) { el.innerHTML = '<span style="color:var(--danger);">请求失败: '+e.message+'</span>'; }
+}
+
+let disasmData = null;
+let disasmRAF = null;
+const DISASM_VIEW_BUFFER = 10;
+
+function renderDisasm() {
+  const container = document.getElementById('disasmContainer');
+  const content = document.getElementById('disasmContent');
+  if (!container || !content || !disasmData) return;
+  const lines = disasmData.lines;
+  const totalRows = lines.length;
+  const ROW_H = 16.5;
+  const scrollTop = container.scrollTop;
+  const clientH = container.clientHeight;
+
+  const viewStart = Math.max(0, Math.floor(scrollTop / ROW_H) - DISASM_VIEW_BUFFER);
+  const viewEnd = Math.min(totalRows, Math.ceil((scrollTop + clientH) / ROW_H) + DISASM_VIEW_BUFFER);
+
+  const topPad = viewStart * ROW_H;
+  const botPad = (totalRows - viewEnd) * ROW_H;
+
+  const selectedFileOff = hexSelectedOffset;
+
+  let html = '';
+  if (topPad > 0) html += `<div style="height:${topPad}px"></div>`;
+  for (let i = viewStart; i < viewEnd; i++) {
+    const off = hexDisasmOffsets[i];
+    const hl = (selectedFileOff >= 0 && off >= 0 && Math.abs(off - selectedFileOff) < 16) ? ' disasm-hl' : '';
+    html += `<div style="height:${ROW_H}px;line-height:${ROW_H}px;" class="disasm-line${hl}" data-offset="${off}">${escHtml(lines[i])}</div>`;
+  }
+  if (botPad > 0) html += `<div style="height:${botPad}px"></div>`;
+  if (viewEnd >= totalRows) {
+    html += `<div style="height:${ROW_H}px;line-height:${ROW_H}px;color:var(--text-tertiary);">-- 反编译完成，共 ${totalRows} 行 --</div>`;
+  }
+  content.innerHTML = html;
+}
+
+class SSEDecoder {
+  constructor() { this.buf = ''; }
+  parse(chunk) {
+    this.buf += chunk;
+    const events = [];
+    const parts = this.buf.split('\n\n');
+    this.buf = parts.pop() || '';
+    for (const block of parts) {
+      if (!block.trim()) continue;
+      const ev = { event: '', data: null, raw: '' };
+      for (const line of block.split('\n')) {
+        if (line.startsWith('event: ')) { ev.event = line.slice(7).trim(); }
+        else if (line.startsWith('data: ')) {
+          try { ev.data = JSON.parse(line.slice(6)); } catch { ev.data = line.slice(6); }
+        }
+      }
+      ev.raw = block;
+      events.push(ev);
+    }
+    return events;
+  }
+}
+
+async function installDecompDep(pkg) {
+  const el = document.getElementById('decompileResult');
+  const key = await ensureApiKey();
+  if (!key) { el.innerHTML = '<span style="color:var(--danger);">已取消安装</span>'; return; }
+  el.innerHTML = '<span style="color:var(--text-tertiary);">正在安装 '+pkg+'...</span>';
+  try {
+    const resp = await authedFetch('/api/v1/dependencies/install', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'deb', name: pkg })
+    });
+    if (!resp.ok) { el.innerHTML = '<span style="color:var(--danger);">安装请求失败 ('+resp.status+')</span>'; return; }
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    const parser = new SSEDecoder();
+    let log = '';
+    let success = false;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const text = decoder.decode(value, { stream: true });
+      for (const ev of parser.parse(text)) {
+        if (ev.event === 'complete') {
+          success = ev.data && ev.data.success === true;
+        }
+        if (ev.data && ev.data.message) {
+          log += ev.data.message + '\n';
+        } else if (ev.data && ev.data.text) {
+          log += ev.data.text + '\n';
+        } else if (ev.raw) {
+          log += ev.raw + '\n';
+        }
+      }
+      el.innerHTML = `<pre>${escHtml(log)}</pre>`;
+    }
+    if (success) {
+      el.innerHTML += '<div style="margin-top:8px;color:var(--success);font-size:13px;">安装完成，正在重新反编译...</div>';
+      doDecompile();
+    }
+  } catch(e) { el.innerHTML = '<span style="color:var(--danger);">安装失败: '+e.message+'</span>'; }
+}
+
+function reloadHexPreview() {
+  if (hexFileBase64) loadHexPreview();
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/(1024*1024)).toFixed(2) + ' MB';
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.appendChild(document.createTextNode(s));
+  return d.innerHTML;
+}
+
+// ===== Init =====
+document.addEventListener('DOMContentLoaded',()=>{
+  ensureApiKey();
+  initTabs();initModeTabs();initCharMap();initCalc();initCodeSign();initVerify();initCrypto();initChecksum();initFileEncoding();initHex();
+  document.getElementById('encInput').addEventListener('input',encodeText);
+  document.querySelectorAll('#encResults .enc-value').forEach(el=>el.addEventListener('click',()=>copyText(el.textContent)));
+  document.getElementById('decodeBtn').addEventListener('click',decodeString);
+  document.getElementById('decodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')decodeString();});
+  document.getElementById('certBtn').addEventListener('click',generateCert);
+  document.querySelectorAll('.calc-btn').forEach(btn=>btn.addEventListener('click',()=>calcButtonClick(btn.dataset.cmd)));
+  document.getElementById('transBtn').addEventListener('click',doTranslate);
+  document.getElementById('transClearBtn').addEventListener('click',()=>{document.getElementById('transText').value='';document.getElementById('transResult').value='';document.getElementById('transStatus').textContent='';});
+  document.getElementById('transSwapBtn').addEventListener('click',()=>{const s=document.getElementById('transSource'),t=document.getElementById('transTarget');[s.value,t.value]=[t.value,s.value];});
+  document.getElementById('transText').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.ctrlKey)doTranslate();});
+});
+</script>
+</body>
+</html>

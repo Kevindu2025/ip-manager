@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ip-manager-db
+    environment:
+      POSTGRES_DB: ip_manager
+      POSTGRES_USER: ipmanager
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ipmanager_secret}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./src/server/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

@@ -1,0 +1,14 @@
+{
+  "name": "ragflow",
+  "version": "0.4.0",
+  "displayName": "RAGFlow",
+  "description": "RAGFlow 完整界面嵌入(自动登录)：知识库、文档、对话一站式管理",
+  "menuItem": {
+    "label": "RAGFlow",
+    "icon": "🧠",
+    "path": "/plugin/ragflow"
+  },
+  "backendEntry": "backend/index.js",
+  "hasFrontend": true,
+  "frontendEntry": "frontend/index.html"
+}

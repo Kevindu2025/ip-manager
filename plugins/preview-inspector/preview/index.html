@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>文件查看器</title>
+<style>
+  body { margin: 0; font-family: "JetBrains Mono", Consolas, monospace; background: #121216; color: #ddd; font-size: 12.5px; }
+  #bar { display: flex; gap: 14px; align-items: center; padding: 8px 12px; background: #1e1e24; border-bottom: 1px solid #333; flex-wrap: wrap; }
+  #bar b { color: #7cd0ff; }
+  #meta { color: #999; }
+  #status { padding: 8px 12px; color: #f3a55b; }
+  #err { padding: 8px 12px; color: #ff7b72; display: none; }
+  #dump { padding: 10px 12px; overflow: auto; white-space: pre; line-height: 1.6; max-height: calc(100vh - 110px); }
+  .off { color: #666; }
+  .hex { color: #7cd0ff; }
+  .as { color: #b8e6a1; }
+  a { color: #7cd0ff; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <b>文件查看器</b>
+  <span id="bar-file" class="off">未加载</span>
+  <span id="meta" class="off"></span>
+</div>
+<div id="status">加载中…</div>
+<div id="err"></div>
+<pre id="dump"></pre>
+
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const fileName = params.get('name') || '未知文件';
+  const ext = params.get('ext') || '';
+  const token = params.get('token') || '';
+
+  const barFile = document.getElementById('bar-file');
+  const metaEl = document.getElementById('meta');
+  const statusEl = document.getElementById('status');
+  const errEl = document.getElementById('err');
+  const dumpEl = document.getElementById('dump');
+
+  barFile.textContent = fileName;
+  barFile.classList.remove('off');
+
+  if (!token) {
+    statusEl.style.display = 'none';
+    errEl.style.display = 'block';
+    errEl.textContent = '缺少预览令牌：无法读取文件';
+    return;
+  }
+
+  const MAX_DUMP = 64 * 1024;
+
+  fetch('/plugin-preview-files/' + token, { credentials: 'omit', mode: 'cors' })
+    .then(function (res) {
+      if (!res.ok) {
+        throw new Error('HTTP ' + res.status + ' — ' + res.statusText);
+      }
+      return res.arrayBuffer();
+    })
+    .then(function (buf) {
+      const total = buf.byteLength;
+      const data = new Uint8Array(buf);
+      const slice = data.subarray(0, Math.min(total, MAX_DUMP));
+      const truncated = total > MAX_DUMP;
+
+      metaEl.textContent = '  .' + (ext || '-') + '  ·  ' + total + ' B' + (truncated ? '（仅显示前 ' + MAX_DUMP + ' B）' : '');
+      metaEl.classList.remove('off');
+      statusEl.style.display = 'none';
+
+      const textAt = function (i) {
+        const c = data[i];
+        if (c === 9 || (c >= 32 && c < 127)) return String.fromCharCode(c);
+        return '\u00b7';
+      };
+
+      // hex + ascii 双栏输出
+      const out = [];
+      const rows = Math.min(Math.ceil(slice.length / 16), MAX_ROWS);
+      for (let r = 0; r < rows; r++) {
+        const start = r * 16;
+        const end = Math.min(start + 16, slice.length);
+        let hex = '';
+        let asc = '';
+        for (let i = start; i < end; i++) {
+          hex += slice[i].toString(16).padStart(2, '0') + ' ';
+          asc += textAt(i);
+        }
+        hex = hex.padEnd(16 * 3, ' ');
+        out.push(start.toString(16).padStart(8, '0') + '  ' + hex + ' |' + asc + '|');
+      }
+      dumpEl.textContent = out.join('\n');
+      if (truncated) {
+        dumpEl.textContent += '\n…（文件较大，其余内容已省略）';
+      }
+    })
+    .catch(function (e) {
+      statusEl.style.display = 'none';
+      errEl.style.display = 'block';
+      errEl.textContent = '读取失败：' + (e && e.message ? e.message : String(e));
+    });
+})();
+</script>
+</body>
+</html>

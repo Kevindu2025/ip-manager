@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "files": {
+    "backend/engines/amule.js": "05610578b67ba2565b26a8a92a1e1417c953645c5ad3e21d12f44a2b6b173ed4",
+    "backend/engines/aria2.js": "1c308dbe6ed878b6ca78b580e0b687282c7caedd383110638a1f523466e2a6f6",
+    "backend/engines/qbt.js": "4480d8938043aad6703bf1a2527ff9c2375549d7df7aaab62fba0c738dadc5a9",
+    "backend/health.js": "913ea0316ba5022a875f97651b2e63e64755f892beb633814b9337510e69330f",
+    "backend/index.js": "eb52b71697de75f50d1b7b703fcce450bb2ea99a3994fc546414b545dc0c2258",
+    "backend/lib/ec/ECDefs.js": "1782603429a1a7620b907222f0395a7ea047ea43ef4330f7a205f617e39d3c43",
+    "backend/lib/ec/ECProtocol.js": "84c72a8c9a8e037517a9ee50e3bd75d3ed601664d9f658591aed2bbca4bdd777",
+    "backend/lib/ec/ec.js": "0b879b22b8274d26a95538b0ed97c3cb55443ed675c95e4e0f1a646cca92bd69",
+    "backend/lib/ed2k.js": "df04528ff845967b93e505d05ca14548abca5cfe09dd9c163368f61a1247d375",
+    "backend/lib/store.js": "e2783c22029351e33dad3cd935d873cdd6fcdc365082b0afca7847d43062a6f9",
+    "backend/security.js": "6dce89e39106ad7f25988f5f9342875b5de5d3ee4ba6eb05916fd23a8b3cb7f5",
+    "frontend/index.html": "1a35d21b177070597f3305cf616ed790cb5f272cf0012038fedb7f65532092d4",
+    "plugin.json": "4158c8cc86646d526cda0a0b9ba6ca45e15a9984a45125b1d3eb1c74ec36a90f"
+  },
+  "archiveHash": "",
+  "signature": "MGUCMBSilZOfOs03TG+7Dets1pvhmRpfVViEkr+2LLE37kCe3N9AsKAv8BXNXpN9+penswIxAOuyyGLgHJY7pjVYJxxGZTATw3D5hiC+tDILfrVkjYobeuyWDB7+kBjZCCgqsWYu6w==",
+  "algorithm": "sha384",
+  "level": "L3",
+  "timestamp": "2026-12-23T14:41:35.582Z",
+  "signer": "ipm-signing-key"
+}

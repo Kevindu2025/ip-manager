@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<script>!function(){try{var d=localStorage.getItem('ipm-dark');if(d==='true'){document.documentElement.classList.add('dark')}window.addEventListener('message',function(e){if(e.data&&e.data.type==='theme'){document.documentElement.classList.toggle('dark',e.data.isDark)}});window.parent.postMessage({type:'theme-request'},'*')}catch(e){}}()</script>
+<script src="/ipm-token-safe.js"></script>
+<title>DNS 域名管理</title>
+<style>
+:root {
+  --bg: #f5f5f5; --bg-card: #fff; --bg-input: #fff; --bg-hover: #f3f2f1;
+  --text: #1a1a1a; --text-secondary: #616161; --text-tertiary: #999;
+  --border: #d1d1d1; --accent: #0078d4; --accent-hover: #106ebe;
+  --danger: #d13438; --danger-hover: #b02e32; --success: #0f7b0f;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08); --radius: 8px;
+}
+html.dark {
+  --bg: #1b1b1f; --bg-card: #2b2b2f; --bg-input: #3b3b3f;
+  --bg-hover: #3b3b3f; --text: #e0e0e0; --text-secondary: #a0a0a0;
+  --text-tertiary: #707070; --border: #4b4b4f; --accent: #60a8ff;
+  --accent-hover: #4090e0; --danger: #ff7b72; --danger-hover: #ff6a61;
+  --success: #7bc86c; --shadow: 0 2px 12px rgba(0,0,0,0.3);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI Variable','Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px;
+  transition: background .2s, color .2s;
+}
+.container { max-width: 1000px; margin: 0 auto; padding: 24px 20px 40px; }
+h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+.subtitle { color: var(--text-secondary); font-size: 13px; margin-bottom: 20px; }
+.card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+}
+.card h2 { font-size: 15px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.badge {
+  display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px;
+  font-weight: 500; border: 1px solid var(--border); color: var(--text-secondary);
+}
+.badge.ok { color: var(--success); border-color: var(--success); }
+.badge.bad { color: var(--danger); border-color: var(--danger); }
+.status-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.hint { font-size: 12px; color: var(--text-tertiary); margin-top: 8px; line-height: 1.5; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+th { color: var(--text-secondary); font-weight: 500; white-space: nowrap; }
+td input, td select {
+  width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px;
+  background: var(--bg-input); color: var(--text); font-size: 13px; outline: none;
+}
+td input:focus, td select:focus { border-color: var(--accent); }
+td input.port-num { max-width: 90px; }
+.del-btn {
+  padding: 4px 10px; border: 1px solid var(--danger); color: var(--danger);
+  background: transparent; border-radius: 4px; cursor: pointer; font-size: 12px; white-space: nowrap;
+}
+.del-btn:hover { background: var(--danger); color: #fff; }
+.add-btn {
+  padding: 6px 14px; border: 1px solid var(--border); background: var(--bg-input);
+  color: var(--text); border-radius: 4px; cursor: pointer; font-size: 13px;
+}
+.add-btn:hover { border-color: var(--accent); color: var(--accent); }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  padding: 9px 18px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px;
+  font-weight: 500; transition: all .15s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+textarea {
+  width: 100%; min-height: 70px; padding: 8px 10px; border: 1px solid var(--border);
+  border-radius: 4px; background: var(--bg-input); color: var(--text);
+  font-family: Consolas, 'Courier New', monospace; font-size: 12px; resize: vertical; outline: none;
+}
+textarea:focus { border-color: var(--accent); }
+#output { white-space: pre-wrap; font-size: 12px; }
+.log-error { color: var(--danger); }
+.log-ok { color: var(--success); }
+.resolve-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.resolve-row input { flex: 1; padding: 7px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-input); color: var(--text); font-size: 13px; outline: none; }
+.resolve-row input:focus { border-color: var(--accent); }
+#resolveResult { font-size: 12px; color: var(--text-secondary); min-height: 18px; }
+#resolveResult.error { color: var(--danger); }
+#resolveResult.ok { color: var(--success); }
+</style>
+</head>
+<body style="background:var(--bg);color:var(--text)">
+<div class="container">
+  <h1>DNS 域名管理</h1>
+  <p class="subtitle">自定义域名解析(dnsmasq :53)+ nginx 域名反代</p>
+
+  <div class="card">
+    <h2>服务状态</h2>
+    <div class="status-row" id="statusRow">
+      <span class="badge" id="dnsmasqBadge">dnsmasq: 检测中…</span>
+      <span class="badge" id="nginxBadge">nginx: 检测中…</span>
+      <span class="badge" id="listenBadge">:53 端口: 检测中…</span>
+    </div>
+    <div class="hint">客户端 DNS 需指向本机 <b id="hostIp"></b>(路由器 DHCP 或客户端手动设置),即可通过域名访问服务。</div>
+  </div>
+
+  <div class="card">
+    <h2>解析记录 <span class="hint" style="margin:0">(端口留空 = 仅 DNS 指向本机;填写端口 = nginx 反代到本机该端口)</span></h2>
+    <table>
+      <thead>
+        <tr><th style="width:34%">域名</th><th style="width:26%">IP</th><th style="width:14%">端口(可选)</th><th style="width:16%">反代目标</th><th style="width:10%"></th></tr>
+      </thead>
+      <tbody id="recordsBody"></tbody>
+    </table>
+    <div style="margin-top:10px;">
+      <button class="add-btn" id="addRecord">+ 添加记录</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>上游 DNS <span class="hint" style="margin:0">(非本地域名的转发目标,留空则用 /etc/resolv.conf)</span></h2>
+    <div id="upstreamList"></div>
+    <div style="margin-top:10px;">
+      <button class="add-btn" id="addUpstream">+ 添加上游</button>
+    </div>
+    <div class="hint">每行一个 IP,例如 192.168.31.1(路由器)或 223.5.5.5(阿里)、119.29.29.29(腾讯)。</div>
+  </div>
+
+  <div class="card">
+    <h2>验证解析</h2>
+    <div class="resolve-row">
+      <input type="text" id="resolveInput" placeholder="输入域名测试,如 search.host.com">
+      <button class="btn btn-ghost" id="resolveBtn">测试</button>
+    </div>
+    <div id="resolveResult"></div>
+  </div>
+
+  <div class="card">
+    <div class="row-between">
+      <h2 style="margin:0">应用配置</h2>
+      <div class="actions">
+        <button class="btn btn-ghost" id="refreshBtn">刷新</button>
+        <button class="btn btn-primary" id="applyBtn">保存并应用</button>
+      </div>
+    </div>
+    <div class="hint" id="applyHint">保存配置到数据库,并将 dnsmasq / nginx 配置写入并重载服务。</div>
+    <div style="margin-top:10px;" id="output"></div>
+  </div>
+</div>
+
+<script>
+// ===== API Token Management =====
+function storedToken(){try{return window.IPM_TOKEN_SAFE?window.IPM_TOKEN_SAFE.getToken():localStorage.getItem('ipm-api-key')||'';}catch{return '';}}
+function storeKey(k){try{if(window.IPM_TOKEN_SAFE){window.IPM_TOKEN_SAFE.setApiKey(k);return;}if(k)localStorage.setItem('ipm-api-key',k);else localStorage.removeItem('ipm-api-key');}catch{}}
+function askApiKey(){
+  return new Promise(resolve=>{
+    const mask=document.createElement('div');
+    mask.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center;';
+    const box=document.createElement('div');
+    box.style.cssText='background:var(--bg-card,#fff);color:var(--text,#1a1a1a);padding:24px;border-radius:8px;width:min(420px,90vw);box-shadow:0 8px 32px rgba(0,0,0,.3);';
+    box.innerHTML='<h3 style="margin:0 0 10px;font-size:16px;">需要 API 令牌</h3>'+
+      '<p style="font-size:13px;margin:0 0 12px;color:var(--text-secondary,#616161);">此插件需要访问主服务 API。请在主应用「系统管理 → API 令牌」中创建一个<b>读写权限</b>的令牌并粘贴到下方(令牌仅保存在本浏览器)。</p>'+
+      '<input id="ipm-key-input" type="password" placeholder="粘贴 API 令牌" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border,#d1d1d1);border-radius:4px;font-size:14px;background:var(--bg-input,#fff);color:var(--text,#1a1a1a);"/>'+
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">'+
+      '<button id="ipm-key-cancel" style="padding:6px 14px;border:1px solid var(--border,#d1d1d1);background:transparent;border-radius:4px;cursor:pointer;color:var(--text,#1a1a1a);">取消</button>'+
+      '<button id="ipm-key-save" style="padding:6px 14px;border:none;background:var(--accent,#0078d4);color:#fff;border-radius:4px;cursor:pointer;">保存并继续</button></div>';
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+    const inp=box.querySelector('#ipm-key-input');
+    const finish=(v)=>{mask.remove();resolve(v);};
+    box.querySelector('#ipm-key-save').addEventListener('click',()=>{const v=inp.value.trim();if(!v){inp.focus();return;}storeKey(v);finish(v);});
+    box.querySelector('#ipm-key-cancel').addEventListener('click',()=>finish(''));
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('#ipm-key-save').click();});
+    setTimeout(()=>inp.focus(),50);
+  });
+}
+function ensureApiKey(){
+  const t=storedToken();
+  if(t)return Promise.resolve(t);
+  return askApiKey();
+}
+async function api(path, opts={}){
+  const t=await ensureApiKey();
+  if(!t) throw new Error('未提供 API 令牌');
+  const resp=await fetch(path, {...opts, headers:{...(opts.headers||{}), 'Authorization':'Bearer '+t}});
+  let body=null;
+  try{ body=await resp.json(); }catch{}
+  if(!resp.ok || !body || body.code!==200){
+    if(resp.status===401 && body && body.code===401){
+      storeKey('');
+      return api(path, opts);
+    }
+    throw new Error((body&&body.message)||('HTTP '+resp.status));
+  }
+  return body.data;
+}
+function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+// ===== State =====
+let records=[];
+let upstreams=[];
+let hostIp='192.168.31.218';
+let dirty=false;
+
+// ===== Status =====
+async function loadStatus(){
+  try{
+    const d=await api('/api/v1/dns/status');
+    const set=(id,ok,text)=>{const el=document.getElementById(id);el.className='badge '+(ok?'ok':'bad');el.textContent=text;};
+    set('dnsmasqBadge',d.dnsmasqActive,'dnsmasq: '+(d.dnsmasqActive?'运行中':'未运行'));
+    set('nginxBadge',d.nginxActive,'nginx: '+(d.nginxActive?'运行中':'未运行'));
+    set('listenBadge',d.listen53,':53 端口: '+(d.listen53?'监听中':'未监听'));
+  }catch(e){
+    document.getElementById('dnsmasqBadge').textContent='dnsmasq: 状态获取失败';
+  }
+}
+
+// ===== Config load/render =====
+async function loadConfig(){
+  try{
+    const d=await api('/api/v1/dns/config');
+    records=d.records||[];
+    upstreams=d.upstreams||[];
+    hostIp=d.hostIp||hostIp;
+    document.getElementById('hostIp').textContent=hostIp;
+    renderRecords();
+    renderUpstreams();
+    dirty=false;
+  }catch(e){
+    renderRecords();
+    renderUpstreams();
+  }
+}
+
+function targetText(rec){
+  if(rec.port) return 'http://127.0.0.1:'+rec.port;
+  return 'DNS → '+rec.ip;
+}
+
+function renderRecords(){
+  const tb=document.getElementById('recordsBody');
+  if(!records.length){
+    tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text-tertiary);padding:24px;">暂无记录,点击下方「+ 添加记录」</td></tr>';
+    return;
+  }
+  tb.innerHTML=records.map((rec,i)=>`
+    <tr data-i="${i}">
+      <td><input class="rec-domain" value="${escapeHtml(rec.domain)}" placeholder="例: search.host.com"></td>
+      <td><input class="rec-ip" value="${escapeHtml(rec.ip||hostIp)}" placeholder="${escapeHtml(hostIp)}"></td>
+      <td><input class="rec-port port-num" type="number" min="1" max="65535" value="${rec.port||''}" placeholder="留空"></td>
+      <td style="color:var(--text-secondary);font-size:12px;">${escapeHtml(targetText(rec))}</td>
+      <td><button class="del-btn" data-i="${i}">删除</button></td>
+    </tr>
+  `).join('');
+  tb.querySelectorAll('.del-btn').forEach(b=>{
+    b.addEventListener('click',()=>{records.splice(parseInt(b.dataset.i),1);dirty=true;renderRecords();});
+  });
+  tb.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input',()=>{
+      const i=parseInt(inp.closest('tr').dataset.i);
+      const cls=inp.className;
+      if(cls.includes('rec-domain'))records[i].domain=inp.value;
+      else if(cls.includes('rec-ip'))records[i].ip=inp.value;
+      else if(cls.includes('rec-port'))records[i].port=inp.value===''?null:parseInt(inp.value,10);
+      dirty=true;
+    });
+  });
+}
+
+function renderUpstreams(){
+  const el=document.getElementById('upstreamList');
+  if(!upstreams.length){
+    el.innerHTML='<div class="hint" style="margin:0;">未配置上游,将使用系统 /etc/resolv.conf(当前: 192.168.31.1)</div>';
+    return;
+  }
+  el.innerHTML=upstreams.map((u,i)=>`
+    <div style="display:flex;gap:8px;margin-bottom:6px;">
+      <input type="text" class="up-input" data-i="${i}" value="${escapeHtml(u)}" placeholder="例: 223.5.5.5" style="flex:1;padding:6px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg-input);color:var(--text);font-size:13px;outline:none;">
+      <button class="del-btn" data-i="${i}">删除</button>
+    </div>
+  `).join('');
+  el.querySelectorAll('.up-input').forEach(inp=>{
+    inp.addEventListener('input',()=>{upstreams[parseInt(inp.dataset.i)]=inp.value;dirty=true;});
+  });
+  el.querySelectorAll('.del-btn').forEach(b=>{
+    b.addEventListener('click',()=>{upstreams.splice(parseInt(b.dataset.i),1);dirty=true;renderUpstreams();});
+  });
+}
+
+// ===== Save & apply =====
+async function saveConfig(){
+  const cleanRecords=records.map(r=>({
+    domain:String(r.domain||'').trim(),
+    ip:String(r.ip||'').trim()||hostIp,
+    port:r.port?parseInt(r.port,10):null,
+  })).filter(r=>r.domain);
+  const cleanUpstreams=upstreams.map(u=>String(u||'').trim()).filter(u=>u);
+  await api('/api/v1/dns/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records:cleanRecords,upstreams:cleanUpstreams})});
+  return {cleanRecords,cleanUpstreams};
+}
+
+async function doApply(){
+  const out=document.getElementById('output');
+  const btn=document.getElementById('applyBtn');
+  btn.disabled=true;
+  btn.textContent='应用中…';
+  out.innerHTML='<span class="log-ok">正在保存配置并应用…</span>';
+  try{
+    await saveConfig();
+    const d=await api('/api/v1/dns/apply',{method:'POST'});
+    out.innerHTML='<span class="log-ok">✓ 应用成功</span>\n';
+    out.innerHTML+=`<span class="log-ok">${escapeHtml(d.output||'')}</span>\n`;
+    out.innerHTML+=`<span>DNS 记录: <b>${d.dnsRecords}</b> 条 | nginx 反代域名: <b>${d.nginxVhosts}</b> 个</span>`;
+    dirty=false;
+    await loadStatus();
+    await loadConfig();
+  }catch(e){
+    out.innerHTML=`<span class="log-error">✗ ${escapeHtml(e.message)}</span>`;
+  }
+  btn.disabled=false;
+  btn.textContent='保存并应用';
+}
+
+// ===== Resolve test =====
+async function doResolve(){
+  const inp=document.getElementById('resolveInput');
+  const res=document.getElementById('resolveResult');
+  const domain=inp.value.trim();
+  if(!domain){res.textContent='请输入域名';res.className='error';return;}
+  res.textContent='解析中…';
+  res.className='';
+  try{
+    const d=await api('/api/v1/dns/resolve/'+encodeURIComponent(domain));
+    res.textContent=d.addresses.length?`✓ ${domain} → ${d.addresses.join(', ')}`:`✗ 无解析结果(检查记录是否已应用)`;
+    res.className=d.addresses.length?'ok':'error';
+  }catch(e){
+    res.textContent='✗ '+e.message;
+    res.className='error';
+  }
+}
+
+// ===== Events =====
+document.getElementById('addRecord').addEventListener('click',()=>{
+  records.push({domain:'',ip:hostIp,port:null});
+  dirty=true;
+  renderRecords();
+  const rows=document.querySelectorAll('#recordsBody tr');
+  const last=rows[rows.length-1];
+  if(last)last.querySelector('input').focus();
+});
+document.getElementById('addUpstream').addEventListener('click',()=>{
+  upstreams.push('');
+  dirty=true;
+  renderUpstreams();
+});
+document.getElementById('applyBtn').addEventListener('click',doApply);
+document.getElementById('refreshBtn').addEventListener('click',async()=>{
+  if(dirty&&!confirm('有未保存的修改,确定刷新丢弃?'))return;
+  await Promise.all([loadStatus(),loadConfig()]);
+});
+document.getElementById('resolveBtn').addEventListener('click',doResolve);
+document.getElementById('resolveInput').addEventListener('keydown',e=>{if(e.key==='Enter')doResolve();});
+window.addEventListener('beforeunload',e=>{
+  if(dirty){e.preventDefault();e.returnValue='';}
+});
+
+loadStatus();
+loadConfig();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Online-Services</title>
+<link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+<header class="site">
+  <div class="brand">Online-Services</div>
+  <nav id="nav">
+    <a href="#/" data-route="/">首页</a>
+    <a href="#/docs" data-route="/docs">API 文档</a>
+    <a href="#/proxy" data-route="/proxy">网络代理</a>
+    <a href="#/cert" data-route="/cert">证书查询</a>
+    <a href="#/admin" data-route="/admin">管理后台</a>
+  </nav>
+  <span id="userchip" class="muted" style="font-size:12px"></span>
+</header>
+
+<main id="app">
+  <p class="muted" style="padding:40px;text-align:center">加载中…</p>
+</main>
+
+<footer class="site">
+  <span class="muted">Online-Services · self-hosted · GPL-3.0 · <span id="serverinfo"></span></span>
+</footer>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

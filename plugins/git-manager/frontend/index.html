@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<script>!function(){try{var d=localStorage.getItem('ipm-dark');if(d==='true'){document.documentElement.classList.add('dark')}window.addEventListener('message',function(e){if(e.data&&e.data.type==='theme'){document.documentElement.classList.toggle('dark',e.data.isDark)}});window.parent.postMessage({type:'theme-request'},'*')}catch(e){}}()</script>
+<script src="/ipm-token-safe.js"></script>
+<title>Git 版本管理</title>
+<style>
+:root {
+  --bg:#f5f5f5;--bg-card:#fff;--bg-input:#fff;--bg-hover:#f3f2f1;
+  --text:#1a1a1a;--text-secondary:#616161;--text-tertiary:#999;
+  --border:#d1d1d1;--accent:#0b59b3;--accent-hover:#0a4a94;
+  --danger:#d13438;--success:#0f7b0f;--warn:#b45a00;
+  --shadow:0 2px 12px rgba(0,0,0,.08);--radius:8px;
+}
+html.dark {
+  --bg:#1b1b1f;--bg-card:#2b2b2f;--bg-input:#3b3b3f;
+  --bg-hover:#37373c;--text:#e4e4e4;--text-secondary:#a8a8a8;
+  --text-tertiary:#76767e;--border:#4a4a50;--accent:#6cb4ff;--accent-hover:#4f9be8;
+  --danger:#ff7b72;--success:#7bc86c;--warn:#e2a03f;
+  --shadow:0 2px 12px rgba(0,0,0,.3);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;transition:background .2s,color .2s}
+.container{max-width:1200px;margin:0 auto;padding:24px 20px 40px}
+h1{font-size:24px;font-weight:600;margin-bottom:4px}
+.subtitle{color:var(--text-secondary);font-size:13px;margin-bottom:20px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card h2{font-size:15px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.card h2 .right{display:flex;gap:8px;align-items:center;font-weight:400}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:500;border:1px solid var(--border);color:var(--text-secondary)}
+.badge.ok{color:var(--success);border-color:var(--success)}
+.badge.bad{color:var(--danger);border-color:var(--danger)}
+.badge.warn{color:var(--warn);border-color:var(--warn)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab-btn{padding:7px 16px;border:1.5px solid var(--border);border-radius:20px;background:var(--bg-card);color:var(--text-secondary);cursor:pointer;font-size:13px;transition:all .15s}
+.tab-btn:hover{border-color:var(--accent);color:var(--accent)}
+.tab-btn.active{border-color:var(--accent);background:var(--accent);color:#fff}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top}
+th{color:var(--text-secondary);font-weight:500;white-space:nowrap}
+tr:hover td{background:var(--bg-hover)}
+.btn{padding:8px 16px;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:transparent;border:1px solid var(--danger);color:var(--danger)}
+.btn-danger:hover{background:var(--danger);color:#fff}
+.btn-sm{padding:4px 10px;font-size:12px;border-radius:4px}
+input[type=text],input[type=password],input[type=number],select,textarea{padding:7px 10px;border:1px solid var(--border);border-radius:4px;background:var(--bg-input);color:var(--text);font-size:13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.op-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.msg{font-size:12px;margin-top:6px}
+.msg.ok{color:var(--success)}
+.msg.err{color:var(--danger)}
+.mono{font-family:Consolas,'Courier New',monospace;font-size:12px}
+.empty{text-align:center;color:var(--text-tertiary);padding:30px 0;font-size:13px}
+.hint{font-size:12px;color:var(--text-tertiary);margin-top:8px;line-height:1.5}
+.link{color:var(--accent);cursor:pointer;text-decoration:none}
+.link:hover{text-decoration:underline}
+code{background:var(--bg-hover);padding:1px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:12px}
+#statusDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#999;margin-right:6px}
+#statusDot.ok{background:var(--success)}
+#statusDot.bad{background:var(--danger)}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;margin-right:8px;vertical-align:middle}
+.proj-name{font-weight:600}
+.proj-path{color:var(--text-secondary);font-size:12px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.branch{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:13px;margin:0 8px 8px 0;background:var(--bg-card)}
+.branch.sel{border-color:var(--accent);color:var(--accent);background:var(--bg-hover)}
+.log-block{max-height:300px;overflow:auto;background:var(--bg-hover);border-radius:6px;padding:10px 12px;font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-all;font-family:Consolas,monospace}
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:20px 22px;width:560px;max-width:92vw;box-shadow:var(--shadow);max-height:86vh;overflow:auto}
+.modal h3{font-size:16px;margin-bottom:14px}
+.modal .row{margin-bottom:12px}
+.modal label{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:4px}
+.tree-file{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;cursor:pointer;font-size:13px}
+.tree-file:hover{background:var(--bg-hover)}
+.tree-file .icon{width:18px;text-align:center}
+/* gitlab embed */
+.gitlab-frame{width:100%;height:calc(100vh - 220px);min-height:480px;border:1px solid var(--border);border-radius:8px;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+@media(max-width:700px){.form-grid{grid-template-columns:1fr}}
+.form-grid .full{grid-column:1/-1}
+.form-grid label{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:4px}
+.file-row{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--border);border-radius:6px;margin-bottom:8px;background:var(--bg-hover)}
+.file-row input[type=text]{flex:1;min-width:120px}
+.file-row .fname{flex:1;min-width:140px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upload-drop{border:2px dashed var(--border);border-radius:8px;padding:26px;text-align:center;color:var(--text-tertiary);cursor:pointer;margin-bottom:12px;transition:border-color .15s}
+.upload-drop:hover{border-color:var(--accent)}
+.upload-drop input{display:none}
+.sig-box{background:var(--bg-hover);border-radius:6px;padding:10px 12px;font-family:Consolas,monospace;font-size:11px;white-space:pre-wrap;word-break:break-all;max-height:180px;overflow:auto;margin-top:8px}
+</style>
+</head>
+<body style="background:var(--bg);color:var(--text)">
+<div class="container">
+  <h1>Git 版本管理</h1>
+  <p class="subtitle">GitLab EE 中转 · 内嵌 GitLab 自动登录 · ip-manager 源码打包（git clone + 可视化编辑） · 代码签名工具</p>
+
+  <div class="card">
+    <div class="row-between">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span id="statusDot" class="bad"></span>
+        <span id="statusText">未连接</span>
+      </div>
+      <div class="op-row" style="margin:0">
+        <input type="text" id="setBaseUrl" placeholder="GitLab 地址(服务端用)" style="width:190px" title="服务端 API 内部地址">
+        <input type="text" id="setExtUrl" placeholder="外部地址(浏览器用)" style="width:190px" title="浏览器内嵌页地址，如 http://192.168.31.218:9000">
+        <input type="password" id="setToken" placeholder="个人访问令牌(PAT)" style="width:200px">
+        <button class="btn btn-primary btn-sm" id="btnSaveSettings">保存设置</button>
+        <button class="btn btn-ghost btn-sm" id="btnTest">测试连接</button>
+      </div>
+    </div>
+    <div class="msg" id="setMsg"></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="gitlab">GitLab 内嵌</button>
+    <button class="tab-btn" data-tab="projects">仓库 <span id="projCount" class="badge"></span></button>
+    <button class="tab-btn" data-tab="workspace">工作区</button>
+    <button class="tab-btn" data-tab="deb">deb 打包</button>
+    <button class="tab-btn" data-tab="sign">签名工具</button>
+    <button class="tab-btn" data-tab="about">关于</button>
+  </div>
+
+  <!-- ===== GitLab embedded ===== -->
+  <div class="tab-pane active" id="pane-gitlab">
+    <div class="card">
+      <div class="row-between">
+        <h2 style="margin:0">GitLab EE <span class="badge" id="glEdition"></span></h2>
+        <div class="op-row" style="margin:0">
+          <button class="btn btn-ghost btn-sm" id="btnReloadGl">重新登录并刷新</button>
+          <a class="btn btn-ghost btn-sm" id="glOpen" href="http://192.168.31.218:9000" target="_blank" style="text-decoration:none">新窗口打开 ↗</a>
+        </div>
+      </div>
+      <div class="msg" id="ssoMsg"></div>
+    </div>
+    <iframe id="glFrame" class="gitlab-frame" src="about:blank"></iframe>
+  </div>
+
+  <!-- ===== Projects ===== -->
+  <div class="tab-pane" id="pane-projects">
+    <div class="card">
+      <div class="row-between">
+        <div class="op-row" style="margin:0">
+          <input type="text" id="projSearch" placeholder="搜索仓库…" style="width:220px">
+          <button class="btn btn-ghost btn-sm" id="btnRefresh">刷新</button>
+        </div>
+        <div class="op-row" style="margin:0">
+          <button class="btn btn-primary btn-sm" id="btnNewProj">新建仓库</button>
+          <button class="btn btn-ghost btn-sm" id="btnImportFromDir">导入本地目录</button>
+        </div>
+      </div>
+      <div class="msg" id="projMsg"></div>
+    </div>
+    <div id="projList"></div>
+  </div>
+
+  <!-- ===== Workspace ===== -->
+  <div class="tab-pane" id="pane-workspace">
+    <div class="card">
+      <div class="row-between">
+        <h2 style="margin:0">中转工作区 <span class="hint" id="wsBase"></span></h2>
+        <button class="btn btn-primary btn-sm" id="btnClone">克隆到工作区</button>
+      </div>
+      <div class="msg" id="wsMsg"></div>
+    </div>
+    <div id="wsList"></div>
+  </div>
+
+  <!-- ===== ip-manager deb build ===== -->
+  <div class="tab-pane" id="pane-deb">
+    <div class="card">
+      <h2>源码仓库 <span class="right"><button class="btn btn-ghost btn-sm" id="btnIpmRefresh">刷新状态</button></span></h2>
+      <div class="form-grid">
+        <div><label>仓库路径</label><input type="text" id="ipmRepo" style="width:100%"></div>
+        <div><label>分支</label><input type="text" id="ipmBranch" style="width:100%"></div>
+      </div>
+      <div class="op-row" style="margin-top:10px">
+        <button class="btn btn-primary btn-sm" id="btnIpmSync">拉取最新源码（git clone/pull）</button>
+        <span class="badge" id="ipmState">未拉取</span>
+      </div>
+      <div class="msg" id="ipmMsg"></div>
+    </div>
+    <div class="card">
+      <h2>文件浏览与编辑 <span class="right"><button class="btn btn-ghost btn-sm" id="btnIpmTree">从 GitLab API 刷新文件列表</button></span></h2>
+      <div class="grid2">
+        <div>
+          <div class="hint" style="margin-bottom:6px" id="ipmTreeCount"></div>
+          <div id="ipmTree" style="max-height:420px;overflow:auto;border:1px solid var(--border);border-radius:6px;padding:6px"></div>
+        </div>
+        <div>
+          <div class="row-between" style="margin-bottom:8px">
+            <b id="ipmEditName" style="font-size:13px">未选择文件</b>
+            <div class="op-row" style="margin:0">
+              <button class="btn btn-ghost btn-sm" id="btnIpmSave">保存到工作副本</button>
+              <button class="btn btn-primary btn-sm" id="btnIpmCommitPush">提交并推送</button>
+            </div>
+          </div>
+          <textarea id="ipmEditBox" rows="16" style="width:100%;font-family:Consolas,monospace;font-size:12px" placeholder="点击左侧文件查看内容（文本 ≤512KB，内容来自 GitLab API）"></textarea>
+          <div class="msg" id="ipmEditMsg"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>打包配置 <span class="hint">在服务端 git clone 最新源码 → npm ci → build → 完整性清单 → dpkg-deb</span></h2>
+      <div class="form-grid">
+        <div><label>版本号（留空 = package.json 当前版本）</label><input type="text" id="ipmVer" placeholder="如 1.0.5" style="width:100%"></div>
+        <div><label>依赖 Depends（留空 = 默认）</label><input type="text" id="ipmDepends" placeholder="默认标准依赖" style="width:100%"></div>
+        <div class="full"><label>签名密码（用于生成完整性清单 INTEGRITY-MANIFEST.json）</label><input type="password" id="ipmPass" placeholder="请输入签名密码" style="width:100%"></div>
+      </div>
+      <div class="op-row" style="margin:12px 0 0">
+        <button class="btn btn-primary" id="btnIpmBuild">开始打包</button>
+      </div>
+      <div class="msg" id="ipmBuildMsg"></div>
+      <div class="log-block" id="ipmBuildLog" style="display:none"></div>
+    </div>
+    <div class="card">
+      <h2>已生成的 deb <span class="right"><button class="btn btn-ghost btn-sm" id="btnDebRefresh">刷新列表</button></span></h2>
+      <div id="debOutList"></div>
+    </div>
+  </div>
+
+  <!-- ===== Sign tool ===== -->
+  <div class="tab-pane" id="pane-sign">
+    <div class="card">
+      <h2>代码签名 <span class="hint">内置加密签名密钥 · 每次签名需输入密码</span></h2>
+      <div class="hint" style="margin-bottom:10px">
+        内置密钥以 AES-256-GCM 加密存储，解密密钥 = <code>sha256(密码)</code>，不缓存密码。
+        签名格式与 <code>scripts/sign-file.js</code> 完全一致（ECDSA P-384 + SHA-384，
+        <code>.sig.json</code> 内嵌文件内容 <code>data</code>、<code>certExpiry</code>、<code>timestamp</code>）。
+        验证仅需内置公钥，无需密码。
+      </div>
+      <div class="form-grid">
+        <div class="full"><label>选择要签名的文件</label><input type="file" id="signFileInput" style="width:100%"></div>
+        <div><label>签名密码 *（仅签名时使用）</label><input type="password" id="signPass" placeholder="请输入签名密码" style="width:100%"></div>
+        <div><label>签名等级</label><select id="signLevel" style="width:100%">
+          <option value="L1">L1（文件）</option><option value="L2" selected>L2（更新）</option><option value="L3">L3（系统/插件）</option></select></div>
+      </div>
+      <div class="op-row" style="margin:12px 0 0">
+        <button class="btn btn-primary" id="btnSign">签名并生成 .sig.json</button>
+        <button class="btn btn-ghost" id="btnVerifySign">验证签名</button>
+      </div>
+      <div class="msg" id="signMsg"></div>
+      <div id="signResult" style="display:none">
+        <div class="sig-box" id="signResultBox"></div>
+        <div class="op-row" style="margin-top:10px">
+          <button class="btn btn-primary btn-sm" id="signDl">下载 .sig.json</button>
+          <input type="hidden" id="signDlUrl" value="">
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>已生成的签名 <span class="right"><button class="btn btn-ghost btn-sm" id="btnSignRefresh">刷新列表</button></span></h2>
+      <div id="signOutList"></div>
+    </div>
+    <div class="card">
+      <h2>压缩包内嵌签名 <span class="hint">上传 .tgz/.tar.gz/.zip → 解压校验 plugin.sig.json</span></h2>
+      <div class="hint" style="margin-bottom:10px">
+        针对更新包 / 插件包的内嵌签名校验：包内带 <code>plugin.sig.json</code>（清单签名），
+        校验清单签名与每个文件 sha256，无需密码。重签名则用加密密钥重新生成清单并打包。
+      </div>
+      <div class="form-grid">
+        <div class="full"><label>选择压缩包</label><input type="file" id="arcInput" accept=".tgz,.tar.gz,.zip" style="width:100%"></div>
+        <div><label>签名密码 *（仅重签名需要）</label><input type="password" id="arcPass" placeholder="重签名才需要" style="width:100%"></div>
+        <div><label>重签名等级</label><select id="arcLevel" style="width:100%">
+          <option value="L2" selected>L2（更新）</option><option value="L3">L3（系统/插件）</option></select></div>
+      </div>
+      <div class="op-row" style="margin:12px 0 0">
+        <button class="btn btn-primary" id="btnArcVerify">校验内嵌签名</button>
+        <button class="btn btn-ghost" id="btnArcResign">重新签名并打包</button>
+      </div>
+      <div class="msg" id="arcMsg"></div>
+      <div class="sig-box" id="arcResult" style="display:none"></div>
+      <div class="op-row" style="margin-top:10px;display:none" id="arcDlRow">
+        <button class="btn btn-primary btn-sm" id="arcDl">下载重签名包</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== About ===== -->
+  <div class="tab-pane" id="pane-about">
+    <div class="card">
+      <h2>插件信息</h2>
+      <div id="aboutBody"></div>
+      <p class="hint" style="margin-top:14px">中转原理：ip-manager 通过 218 上的 git-manager 插件把 GitLab EE 的操作统一代理，PAT 只保存在服务端数据库。内嵌页通过 SSO 自动登录（root 会话 Cookie 同主机共享）。deb 打包：服务端 git clone 最新源码 → npm ci → build → 完整性清单 → dpkg-deb，文件列表/内容来自 GitLab API 可视化编辑；签名使用 AES-256-GCM 加密内置的签名密钥。</p>
+    </div>
+  </div>
+</div>
+
+<!-- modal -->
+<div class="modal-mask" id="modalMask" style="display:none">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<script>
+function storedToken(){
+  try{
+    if(window.IPM_TOKEN_SAFE){const t=window.IPM_TOKEN_SAFE.getToken();if(t)return t}
+    return window.IPM_TOKEN||localStorage.getItem('ipm-token')||'';
+  }catch(e){return ''}
+}
+async function api(path,opts={},_retry=0){
+  const t=storedToken();
+  const resp=await fetch(path,{...opts,headers:{...(opts.headers||{}),'Authorization':'Bearer '+t}});
+  let body=null;try{body=await resp.json()}catch{}
+  if(!resp.ok||!body||body.code!==200){
+    if(resp.status===401&&body&&body.code===401&&_retry<1){
+      if(window.IPM_TOKEN_SAFE)window.IPM_TOKEN_SAFE.clearAuth();
+      localStorage.removeItem('ipm-token');
+      return api(path,opts,_retry+1);
+    }
+    if(resp.status===401&&body&&body.code===401){
+      throw new Error('登录已过期，请刷新页面重新登录');
+    }
+    throw new Error((body&&body.message)||('HTTP '+resp.status));
+  }
+  return body.data;
+}
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmtTime(t){if(!t)return'';try{const d=new Date(t);if(isNaN(d))return'';const now=new Date();const diff=(now-d)/1000;if(diff<60)return'刚刚';if(diff<3600)return Math.floor(diff/60)+' 分钟前';if(diff<86400)return Math.floor(diff/3600)+' 小时前';if(diff<604800)return Math.floor(diff/86400)+' 天前';return d.toLocaleDateString()}catch(e){return''}}
+function fmtSize(n){if(n==null)return'';if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(1)+' KB';return(n/1048576).toFixed(2)+' MB'}
+function msg(el,text,type){el.textContent=text;el.className='msg'+(type==='ok'?' ok':type==='err'?' err':'')}
+function setStatusDot(okDone,text){const dot=$('statusDot');dot.className=okDone?'ok':'bad';$('statusText').textContent=text}
+async function downloadDirect(url,fallbackName){
+  try{
+    const t=storedToken();
+    const resp=await fetch(url,{headers:{'Authorization':'Bearer '+t}});
+    if(!resp.ok)throw new Error('HTTP '+resp.status);
+    const blob=await resp.blob();
+    const cd=resp.headers.get('Content-Disposition')||'';
+    const m=cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)/i);
+    const name=decodeURIComponent((m&&m[1])||fallbackName||'download');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=name;
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  }catch(e){alert('下载失败: '+e.message)}
+}
+function blobUrlFor(url){
+  return new Promise((resolve,reject)=>{
+    const t=storedToken();
+    fetch(url,{headers:{'Authorization':'Bearer '+t}}).then(r=>{
+      if(!r.ok){reject(new Error('HTTP '+r.status));return}
+      r.blob().then(b=>resolve(URL.createObjectURL(b))).catch(reject);
+    }).catch(reject);
+  });
+}
+
+// ===== tabs =====
+$('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('.tab-btn');if(!b)return;
+  document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');$('pane-'+b.dataset.tab).classList.add('active');
+  if(b.dataset.tab==='gitlab')ensureGitlabFrame();
+  if(b.dataset.tab==='deb'){refreshIpmState();refreshDebList()}
+  if(b.dataset.tab==='sign'){refreshSignList()}
+});
+
+// ===== settings / status =====
+async function loadSettings(){
+  try{
+    const d=await api('/api/v1/git/settings');
+    $('setBaseUrl').value=d.baseUrl||'';
+    $('setExtUrl').value=d.externalUrl||'';
+    if(d.hasToken)$('setToken').placeholder='已保存(留空则不修改)';
+    return d;
+  }catch(e){setStatusDot(false,'设置加载失败: '+e.message)}
+}
+$('btnSaveSettings').addEventListener('click',async()=>{
+  try{
+    const body={baseUrl:$('setBaseUrl').value.trim(),externalUrl:$('setExtUrl').value.trim()};
+    if($('setToken').value.trim())body.token=$('setToken').value.trim();
+    const d=await api('/api/v1/git/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    $('setToken').value='';$('setToken').placeholder='已保存(留空则不修改)';
+    msg($('setMsg'),'已保存','ok');
+    await checkStatus();
+  }catch(e){msg($('setMsg'),e.message,'err')}
+});
+$('btnTest').addEventListener('click',checkStatus);
+async function checkStatus(){
+  setStatusDot(false,'连接测试中…');
+  try{
+    const d=await api('/api/v1/git/status');
+    if(d.connected){
+      let lic='';
+      if(d.license&&d.license.plan)lic=` · License ${esc(d.license.plan)}${d.license.expiresAt?' (至 '+d.license.expiresAt.slice(0,10)+')':''}`;
+      setStatusDot(true,`已连接 GitLab ${esc(d.version)} (${esc(d.edition)}) · 账号 ${esc(d.name)} (@${esc(d.user)})${lic}`);
+      $('glEdition').textContent=`${esc(d.edition)} ${esc(d.version)} · ${d.license&&d.license.plan?esc(d.license.plan):''}`;
+    }else{
+      setStatusDot(false,'连接失败: '+esc(d.error||'未知'));
+    }
+    $('projCount').textContent='';$('projCount').className='badge';
+    return d;
+  }catch(e){setStatusDot(false,'连接失败: '+e.message)}
+}
+
+// ===== embedded GitLab (iframe + SSO) =====
+let glLoaded=false;
+async function ensureGitlabFrame(){
+  if(glLoaded){$('glFrame').contentWindow.location.reload();return}
+  msg($('ssoMsg'),'正在自动登录 GitLab…','');
+  try{
+    await api('/api/v1/git/sso');
+    msg($('ssoMsg'),'已自动登录，加载 GitLab…','ok');
+    const s=await api('/api/v1/git/settings');
+    let ext=s.externalUrl||'';
+    if(!ext){
+      // 回退：用当前可达主机名替换内部地址的主机部分
+      const base=s.baseUrl||'http://192.168.31.218:9000';
+      const u=new URL(base);
+      if(u.hostname==='127.0.0.1'||u.hostname==='localhost')u.hostname=window.location.hostname||'192.168.31.218';
+      ext=u.toString();
+    }
+    const url=ext.replace(/\/+$/,'')+'/';
+    $('glFrame').src=url;
+    $('glOpen').href=url;
+    glLoaded=true;
+  }catch(e){
+    msg($('ssoMsg'),'自动登录失败: '+esc(e.message),'err');
+  }
+}
+$('btnReloadGl').addEventListener('click',async()=>{
+  msg($('ssoMsg'),'正在重新登录…','');
+  try{
+    await api('/api/v1/git/sso/refresh',{method:'POST'});
+    msg($('ssoMsg'),'重新登录完成，刷新页面…','ok');
+    $('glFrame').contentWindow.location.reload();
+  }catch(e){msg($('ssoMsg'),'重新登录失败: '+esc(e.message),'err')}
+});
+
+// ===== projects list =====
+let cachedProjects=[];
+async function refreshProjects(){
+  const pane=$('projList');
+  pane.innerHTML='<div class="empty"><span class="spin"></span>加载仓库列表…</div>';
+  $('projMsg').textContent='';
+  try{
+    const q=$('projSearch').value.trim();
+    const d=await api('/api/v1/git/projects'+(q?'?search='+encodeURIComponent(q):''));
+    cachedProjects=d.projects||[];
+    renderProjects(cachedProjects);
+    $('projCount').textContent=d.total||0;
+    $('projCount').className='badge';
+  }catch(e){
+    pane.innerHTML='<div class="empty">加载失败: '+esc(e.message)+'</div>';
+  }
+}
+function renderProjects(list){
+  const pane=$('projList');
+  if(!list.length){pane.innerHTML='<div class="empty">暂无仓库，点击右上角「新建仓库」或「导入本地目录」</div>';return}
+  let h='<div class="card"><table><thead><tr><th>仓库</th><th>默认分支</th><th>可见性</th><th>最近活动</th><th>操作</th></tr></thead><tbody>';
+  for(const p of list){
+    const initial=(p.name||'?').charAt(0).toUpperCase();
+    h+=`<tr>
+      <td><span class="avatar">${esc(initial)}</span><span class="proj-name">${esc(p.name)}</span><br><span class="proj-path">${esc(p.path)}</span></td>
+      <td><code>${esc(p.defaultBranch||'-')}</code>${p.starCount?' <span class="badge">★'+p.starCount+'</span>':''}</td>
+      <td>${p.visibility==='public'?'<span class="badge ok">public</span>':p.visibility==='internal'?'<span class="badge warn">internal</span>':'<span class="badge">private</span>'}</td>
+      <td style="color:var(--text-secondary)">${fmtTime(p.lastActivityAt)}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" data-act="detail" data-id="${p.id}">详情</button>
+        <button class="btn btn-primary btn-sm" data-act="clone" data-path="${esc(p.path)}">克隆</button>
+        <button class="btn btn-danger btn-sm" data-act="del" data-id="${p.id}" data-name="${esc(p.name)}">删除</button>
+      </td></tr>`;
+  }
+  h+='</tbody></table></div>';
+  pane.innerHTML=h;
+}
+$('projSearch').addEventListener('keydown',e=>{if(e.key==='Enter')refreshProjects()});
+$('btnRefresh').addEventListener('click',refreshProjects);
+$('projList').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const act=b.dataset.act;
+  try{
+    if(act==='detail'){b.disabled=true;await showProjDetail(b.dataset.id);b.disabled=false}
+    if(act==='clone'){b.disabled=true;await cloneProj(b.dataset.path);b.disabled=false;refreshProjects()}
+    if(act==='del'){
+      if(!confirm('确认删除仓库 '+b.dataset.name+'？删除后不可恢复！'))return;
+      b.disabled=true;
+      await api('/api/v1/git/projects/'+b.dataset.id,{method:'DELETE'});
+      b.disabled=false;msg($('projMsg'),'已删除','ok');refreshProjects();
+    }
+  }catch(err){msg($('projMsg'),err.message,'err');b.disabled=false}
+});
+
+// ===== new project modal =====
+$('btnNewProj').addEventListener('click',()=>{
+  $('modalBody').innerHTML=`
+    <h3>新建仓库</h3>
+    <div class="row"><label>项目名（必填）</label><input type="text" id="npName" placeholder="my-repo" style="width:100%"></div>
+    <div class="row"><label>命名空间 ID（可选，留空为 root）</label><input type="number" id="npNs" placeholder="1" style="width:100%"></div>
+    <div class="row"><label>可见性</label><select id="npVis" style="width:100%">
+      <option value="private" selected>private</option><option value="internal">internal</option><option value="public">public</option></select></div>
+    <div class="row"><label>描述</label><input type="text" id="npDesc" placeholder="可选" style="width:100%"></div>
+    <div class="row"><label><input type="checkbox" id="npInit" checked> 初始化 README</label></div>
+    <div class="op-row" style="justify-content:flex-end;margin:0">
+      <button class="btn btn-ghost" id="npCancel">取消</button>
+      <button class="btn btn-primary" id="npOk">创建</button>
+    </div>`;
+  $('modalMask').style.display='flex';
+  $('npCancel').addEventListener('click',()=>$('modalMask').style.display='none');
+  $('npOk').addEventListener('click',async()=>{
+    const name=$('npName').value.trim();
+    if(!name){alert('请输入项目名');return}
+    try{
+      const d=await api('/api/v1/git/projects',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name,namespaceId:$('npNs').value||null,visibility:$('npVis').value,description:$('npDesc').value,initReadme:$('npInit').checked})});
+      $('modalMask').style.display='none';
+      msg($('projMsg'),'已创建 '+d.path,'ok');
+      refreshProjects();
+    }catch(e){alert(e.message)}
+  });
+});
+
+// ===== import dir modal =====
+$('btnImportFromDir').addEventListener('click',()=>{
+  $('modalBody').innerHTML=`
+    <h3>导入本地目录为新仓库</h3>
+    <p class="hint">服务端将对该目录执行 git init + push，请确认目录中不包含敏感文件。</p>
+    <div class="row"><label>服务端目录路径（必填）</label><input type="text" id="imDir" placeholder="/var/lib/ip-manager/example" style="width:100%"></div>
+    <div class="row"><label>目标仓库路径（含分组，必填）</label><input type="text" id="imPath" placeholder="root/example" style="width:100%"></div>
+    <div class="op-row" style="justify-content:flex-end;margin:0">
+      <button class="btn btn-ghost" id="imCancel">取消</button>
+      <button class="btn btn-primary" id="imOk">导入并推送</button>
+    </div>`;
+  $('modalMask').style.display='flex';
+  $('imCancel').addEventListener('click',()=>$('modalMask').style.display='none');
+  $('imOk').addEventListener('click',async()=>{
+    const dir=$('imDir').value.trim(),p=$('imPath').value.trim();
+    if(!dir||!p){alert('请填写完整');return}
+    $('imOk').disabled=true;$('imOk').textContent='导入中…';
+    try{
+      const d=await api('/api/v1/git/workspace/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dir,path:p})});
+      $('modalMask').style.display='none';msg($('projMsg'),'导入成功 → '+d.path,'ok');refreshProjects();
+    }catch(e){alert(e.message);$('imOk').disabled=false;$('imOk').textContent='导入并推送'}
+  });
+});
+
+// ===== project detail =====
+async function showProjDetail(id){
+  $('modalBody').innerHTML='<h3>仓库详情</h3><div class="empty"><span class="spin"></span>加载中…</div>';
+  $('modalMask').style.display='flex';
+  try{
+    const [p,branches,commits]=await Promise.all([
+      api('/api/v1/git/projects/'+id),
+      api('/api/v1/git/projects/'+id+'/branches'),
+      api('/api/v1/git/projects/'+id+'/commits'),
+    ]);
+    let h=`<h3>${esc(p.name)} <span class="proj-path">${esc(p.path)}</span></h3>
+      <div class="row" style="font-size:13px;line-height:1.8">
+        <div>默认分支: <code>${esc(p.defaultBranch||'-')}</code> · 可见性: ${esc(p.visibility)} · 创建: ${fmtTime(p.createdAt)}${p.archived?' · <span class="badge warn">已归档</span>':''}</div>
+        <div class="hint">HTTP: <code>${esc(p.httpUrl)}</code><br>SSH: <code>${esc(p.sshUrl)}</code></div>
+        <div>${p.webUrl?`<a class="link" href="${esc(p.webUrl)}" target="_blank">在 GitLab 中打开 ↗</a>`:''} ${p.description?'· '+esc(p.description):''}</div>
+      </div>
+      <div class="row"><label>分支</label><div id="dlBranches"></div></div>
+      <div class="row"><label>最近提交 (${(commits.commits||[]).length})</label>
+        <div id="dlCommits" style="max-height:220px;overflow:auto"></div></div>
+      <div class="op-row" style="justify-content:flex-end;margin:0">
+        <button class="btn btn-ghost" id="dlClose">关闭</button>
+      </div>`;
+    $('modalBody').innerHTML=h;
+    $('dlBranches').innerHTML=(branches.branches||[]).map(b=>
+      `<span class="branch ${b.default?'sel':''}" data-br="${esc(b.name)}">${esc(b.name)} ${b.default?'<b>·默认</b>':''}</span>`).join('')||'<span class="hint">无</span>';
+    renderCommits($('dlCommits'),commits.commits||[]);
+    $('dlClose').addEventListener('click',()=>$('modalMask').style.display='none');
+  }catch(e){
+    $('modalBody').innerHTML=`<h3>仓库详情</h3><div class="msg err">${esc(e.message)}</div>
+      <div class="op-row" style="justify-content:flex-end;margin:0"><button class="btn btn-ghost" id="dlClose">关闭</button></div>`;
+    $('dlClose').addEventListener('click',()=>$('modalMask').style.display='none');
+  }
+}
+function renderCommits(el,list){
+  el.innerHTML=list.map(c=>`<div style="padding:6px 0;border-bottom:1px solid var(--border)">
+    <code>${esc(c.shortId)}</code> <b>${esc(c.title)}</b><br>
+    <span style="color:var(--text-secondary);font-size:12px">${esc(c.author)} · ${fmtTime(c.createdAt)}</span></div>`).join('')||'<div class="empty">无提交</div>';
+}
+$('modalBody').addEventListener('click',e=>{
+  const b=e.target.closest('.branch');if(!b)return;
+  document.querySelectorAll('.branch').forEach(x=>x.classList.remove('sel'));
+  b.classList.add('sel');
+});
+
+// ===== workspace =====
+async function refreshWorkspace(){
+  const pane=$('wsList');pane.innerHTML='<div class="empty"><span class="spin"></span>加载工作区…</div>';
+  try{
+    const d=await api('/api/v1/git/workspace');
+    $('wsBase').textContent='· '+d.base;
+    if(!d.repos.length){pane.innerHTML='<div class="empty">工作区为空。从上方仓库列表点「克隆」，或点「克隆到工作区」手动输入路径。</div>';return}
+    let h='<div class="card"><table><thead><tr><th>仓库</th><th>分支</th><th>同步状态</th><th>HEAD</th><th>操作</th></tr></thead><tbody>';
+    for(const r of d.repos){
+      const syncCls=r.sync==='up to date'?'ok':/ahead/.test(r.sync||'')?'warn':'bad';
+      h+=`<tr>
+        <td><b>${esc(r.path)}</b></td>
+        <td><code>${esc(r.branch||'-')}</code></td>
+        <td><span class="badge ${syncCls}">${esc(r.sync||'?')}${r.dirty?' ⚠ 有改动':''}</span></td>
+        <td class="mono" style="color:var(--text-secondary)">${esc(r.head||'-')}</td>
+        <td class="op-row" style="margin:0">
+          <button class="btn btn-primary btn-sm" data-act="pull" data-path="${esc(r.path)}">拉取</button>
+          <button class="btn btn-ghost btn-sm" data-act="push" data-path="${esc(r.path)}">推送</button>
+        </td></tr>`;
+    }
+    h+='</tbody></table></div>';
+    pane.innerHTML=h;
+  }catch(e){pane.innerHTML='<div class="empty">加载失败: '+esc(e.message)+'</div>'}
+}
+$('btnClone').addEventListener('click',()=>{
+  $('modalBody').innerHTML=`
+    <h3>克隆到中转工作区</h3>
+    <div class="row"><label>仓库路径（含分组）</label><input type="text" id="clPath" placeholder="root/my-repo" style="width:100%"></div>
+    <div class="op-row" style="justify-content:flex-end;margin:0">
+      <button class="btn btn-ghost" id="clCancel">取消</button>
+      <button class="btn btn-primary" id="clOk">克隆</button>
+    </div>`;
+  $('modalMask').style.display='flex';
+  $('clCancel').addEventListener('click',()=>$('modalMask').style.display='none');
+  $('clOk').addEventListener('click',async()=>{
+    const p=$('clPath').value.trim();if(!p){alert('请输入仓库路径');return}
+    $('clOk').disabled=true;$('clOk').textContent='克隆中…';
+    try{await cloneProj(p);$('modalMask').style.display='none';msg($('wsMsg'),'克隆完成','ok');refreshWorkspace()}
+    catch(e){alert(e.message);$('clOk').disabled=false;$('clOk').textContent='克隆'}
+  });
+});
+async function cloneProj(path){
+  msg($('wsMsg'),'正在克隆 '+path+' …');
+  try{
+    const d=await api('/api/v1/git/workspace/clone',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path})});
+    msg($('wsMsg'),`已克隆 ${path}（分支 ${d.branch||'-'}）`,'ok');
+    return d;
+  }catch(e){msg($('wsMsg'),e.message,'err');throw e}
+}
+$('wsList').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const act=b.dataset.act,path=b.dataset.path;
+  b.disabled=true;
+  try{
+    if(act==='pull'){
+      const d=await api('/api/v1/git/workspace/pull',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path})});
+      msg($('wsMsg'),'拉取完成: '+(d.output||''),'ok');
+    }
+    if(act==='push'){
+      const p=path;
+      $('modalBody').innerHTML=`
+        <h3>推送 ${esc(p)}</h3>
+        <div class="row"><label>提交信息</label><input type="text" id="puMsg" value="chore: update from ip-manager" style="width:100%"></div>
+        <div class="op-row" style="justify-content:flex-end;margin:0">
+          <button class="btn btn-ghost" id="puCancel">取消</button>
+          <button class="btn btn-primary" id="puOk">提交并推送</button>
+        </div>`;
+      $('modalMask').style.display='flex';
+      $('puCancel').addEventListener('click',()=>{b.disabled=false;$('modalMask').style.display='none'});
+      $('puOk').addEventListener('click',async()=>{
+        $('puOk').disabled=true;$('puOk').textContent='推送中…';
+        try{
+          const d=await api('/api/v1/git/workspace/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:p,message:$('puMsg').value.trim()||'chore: update'})});
+          $('modalMask').style.display='none';msg($('wsMsg'),'推送成功','ok');refreshWorkspace();
+        }catch(e){alert(e.message);$('puOk').disabled=false;$('puOk').textContent='提交并推送'}
+      });
+      return;
+    }
+    refreshWorkspace();
+  }catch(e){msg($('wsMsg'),e.message,'err');b.disabled=false}
+});
+
+// ===== ip-manager source packaging (git clone latest + GitLab API editing) =====
+let ipmTreeCache = [];
+let ipmCurrentFile = '';
+async function refreshIpmState(){
+  try{
+    const d=await api('/api/v1/git/ipm/state');
+    $('ipmRepo').value=d.repo||'root/ip-manager';
+    $('ipmBranch').value=d.branch||'main';
+    const el=$('ipmState');
+    if(!d.present){el.className='badge';el.textContent='未拉取源码'}
+    else{el.className=d.dirty?'badge warn':'badge ok';el.textContent=`${esc(d.branch)} · ${esc(d.head||'-')}${d.dirty?' · 有本地修改':''}`}
+    return d;
+  }catch(e){msg($('ipmMsg'),'状态获取失败: '+e.message,'err')}
+}
+$('btnIpmRefresh').addEventListener('click',refreshIpmState);
+$('btnIpmSync').addEventListener('click',async()=>{
+  const b=$('btnIpmSync');b.disabled=true;b.textContent='同步中…';
+  msg($('ipmMsg'),'正在拉取最新源码…','');
+  try{
+    const s=await api('/api/v1/git/settings');
+    await api('/api/v1/git/settings',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({baseUrl:s.baseUrl,ipmRepo:$('ipmRepo').value.trim(),ipmBranch:$('ipmBranch').value.trim()})});
+    const d=await api('/api/v1/git/ipm/sync',{method:'POST'});
+    msg($('ipmMsg'),(d.cloned?'已克隆 ':'已同步 ')+d.repo+(d.output?' → '+d.output:''),'ok');
+    await refreshIpmState();
+  }catch(e){msg($('ipmMsg'),e.message,'err')}
+  b.disabled=false;b.textContent='拉取最新源码（git clone/pull）';
+});
+async function refreshIpmTree(){
+  const pane=$('ipmTree');pane.innerHTML='<div class="empty"><span class="spin"></span>从 GitLab API 获取文件列表…</div>';
+  try{
+    const d=await api('/api/v1/git/ipm/tree');
+    ipmTreeCache=d.entries||[];
+    $('ipmTreeCount').textContent=ipmTreeCache.length+' 个文件（来自 GitLab API，可编辑文本 ≤512KB）';
+    if(!ipmTreeCache.length){pane.innerHTML='<div class="empty">仓库为空</div>';return}
+    const textLike=p=>/\.(js|ts|tsx|json|md|html|css|yml|yaml|sh|env|txt|sql|c|h|cpp|py|xml|toml|conf|service|tsconfig.*|gitignore|lock)$/i.test(p);
+    const files=ipmTreeCache.filter(e=>e.type==='blob').sort((a,b)=>a.path.localeCompare(b.path));
+    pane.innerHTML=files.map(e=>{
+      const icon=textLike(e.path)?'📝':'📄';
+      return `<div class="tree-file" data-file="${esc(e.path)}"><span class="icon">${icon}</span><span class="mono">${esc(e.path)}</span></div>`;
+    }).join('')||'<div class="empty">无文件</div>';
+    pane.querySelectorAll('.tree-file').forEach(el=>el.addEventListener('click',()=>loadIpmFile(el.dataset.file)));
+  }catch(e){pane.innerHTML='<div class="empty">加载失败: '+esc(e.message)+'</div>'}
+}
+$('btnIpmTree').addEventListener('click',refreshIpmTree);
+async function loadIpmFile(file){
+  msg($('ipmEditMsg'),'加载中…','');
+  try{
+    const d=await api('/api/v1/git/ipm/raw?file='+encodeURIComponent(file));
+    ipmCurrentFile=file;
+    $('ipmEditName').textContent=file;
+    $('ipmEditBox').value=d.content;
+    msg($('ipmEditMsg'),'内容来自 GitLab API · 编辑后点「保存到工作副本」','ok');
+  }catch(e){msg($('ipmEditMsg'),e.message,'err')}
+}
+$('btnIpmSave').addEventListener('click',async()=>{
+  if(!ipmCurrentFile){msg($('ipmEditMsg'),'请先选择文件','err');return}
+  try{
+    const d=await api('/api/v1/git/ipm/save',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({path:ipmCurrentFile,content:$('ipmEditBox').value})});
+    msg($('ipmEditMsg'),'已保存到本地工作副本: '+d.saved,'ok');
+    refreshIpmState();
+  }catch(e){msg($('ipmEditMsg'),e.message,'err')}
+});
+$('btnIpmCommitPush').addEventListener('click',async()=>{
+  const m=prompt('提交信息：','chore: update from ip-manager web editor');
+  if(m===null)return;
+  try{
+    await api('/api/v1/git/ipm/commit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m})});
+    await api('/api/v1/git/ipm/push',{method:'POST'});
+    msg($('ipmEditMsg'),'已提交并推送到 GitLab','ok');
+    refreshIpmState();
+  }catch(e){msg($('ipmEditMsg'),e.message,'err')}
+});
+let ipmPollTimer=null;
+$('btnIpmBuild').addEventListener('click',async()=>{
+  const pass=$('ipmPass').value;
+  if(!pass){msg($('ipmBuildMsg'),'请输入签名密码（用于生成完整性清单）','err');return}
+  const b=$('btnIpmBuild');b.disabled=true;b.textContent='打包中…';
+  msg($('ipmBuildMsg'),'任务已启动：git pull → npm ci → build → 清单 → dpkg-deb（约 2-5 分钟）','');
+  $('ipmBuildLog').style.display='block';$('ipmBuildLog').textContent='等待任务开始…';
+  try{
+    const d=await api('/api/v1/git/ipm/build',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({password:pass,version:$('ipmVer').value.trim(),depends:$('ipmDepends').value.trim()})});
+    pollIpmBuild(d.jobId);
+  }catch(e){msg($('ipmBuildMsg'),e.message,'err');b.disabled=false;b.textContent='开始打包'}
+});
+function pollIpmBuild(id){
+  if(ipmPollTimer)clearTimeout(ipmPollTimer);
+  (async function tick(){
+    try{
+      const d=await api('/api/v1/git/ipm/build/status/'+id);
+      $('ipmBuildLog').textContent=d.log;
+      $('ipmBuildLog').scrollTop=$('ipmBuildLog').scrollHeight;
+      if(!d.done){ipmPollTimer=setTimeout(tick,2000);return}
+      $('btnIpmBuild').disabled=false;$('btnIpmBuild').textContent='开始打包';
+      $('ipmPass').value='';
+      if(d.success){
+        msg($('ipmBuildMsg'),'打包成功：'+esc(d.debFile)+' → 可在下方列表下载','ok');
+        refreshDebList();
+      }else{
+        msg($('ipmBuildMsg'),'打包失败，请查看上方日志','err');
+      }
+    }catch(e){
+      msg($('ipmBuildMsg'),'状态获取失败: '+e.message,'err');
+      $('btnIpmBuild').disabled=false;$('btnIpmBuild').textContent='开始打包';
+    }
+  })();
+}
+async function refreshDebList(){
+  const pane=$('debOutList');
+  try{
+    const d=await api('/api/v1/git/deb/list');
+    if(!d.files.length){pane.innerHTML='<div class="empty">暂无生成的 deb 包</div>';return}
+    pane.innerHTML='<div class="card"><table><thead><tr><th>文件</th><th>大小</th><th>生成时间</th><th>操作</th></tr></thead><tbody>'+
+      d.files.map(f=>`<tr>
+        <td class="mono">${esc(f.fileName)}</td>
+        <td>${fmtSize(f.size)}</td>
+        <td style="color:var(--text-secondary)">${fmtTime(f.mtime)}</td>
+        <td class="op-row" style="margin:0">
+          <button class="btn btn-primary btn-sm" data-deb-dl="${esc(f.downloadUrl)}" data-name="${esc(f.fileName)}">下载</button>
+          <button class="btn btn-danger btn-sm" data-deb-del="${esc(f.fileName)}">删除</button>
+        </td></tr>`).join('')+'</tbody></table></div>';
+  }catch(e){pane.innerHTML='<div class="empty">加载失败: '+esc(e.message)+'</div>'}
+}
+$('btnDebRefresh').addEventListener('click',refreshDebList);
+$('debOutList').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-deb-del],button[data-deb-dl]');if(!b)return;
+  if(b.dataset.debDl){
+    downloadDirect(b.dataset.debDl,b.dataset.name);
+    return;
+  }
+  if(!confirm('删除 '+b.dataset.debDel+'？'))return;
+  try{await api('/api/v1/git/deb/'+encodeURIComponent(b.dataset.debDel),{method:'DELETE'});refreshDebList()}
+  catch(err){alert(err.message)}
+});
+
+// ===== signing tool =====
+let signFile={name:'',data:'',size:0};
+$('signFileInput').addEventListener('change',e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  if(f.size>80*1024*1024){alert('文件超过 80MB 限制');return}
+  signFile={name:f.name,size:f.size,data:'',size:f.size};
+  const reader=new FileReader();
+  reader.onload=()=>{signFile.data=String(reader.result).split(',')[1]};
+  reader.readAsDataURL(f);
+  msg($('signMsg'),'已选择: '+f.name+' ('+fmtSize(f.size)+')','ok');
+});
+$('btnSign').addEventListener('click',async()=>{
+  if(!signFile.data){msg($('signMsg'),'请先选择要签名的文件','err');return}
+  const pass=$('signPass').value;
+  if(!pass){msg($('signMsg'),'请输入签名密码','err');return}
+  $('btnSign').disabled=true;$('btnSign').textContent='签名中…';
+  try{
+    const d=await api('/api/v1/git/sign',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({password:pass,fileName:signFile.name,data:signFile.data,level:$('signLevel').value})});
+    $('signResult').style.display='block';
+    const sigText=JSON.stringify({
+      data: d.data?'<内嵌 base64 ('+Math.round(d.data.length*3/4/1024)+' KB)>':'(缺失)',
+      signature:d.signature,
+      algorithm:d.algorithm,level:d.level,signer:d.signer,
+      certExpiry:d.certExpiry,timestamp:d.timestamp,
+    },null,2);
+    $('signResultBox').textContent=sigText;
+    $('signDlUrl').value=d.downloadUrl;
+    msg($('signMsg'),`签名成功：${esc(d.fileName)}（算法 ${esc(d.algorithm)} · 等级 ${esc(d.level)} · 有效期至 ${esc(d.certExpiry)}）`,'ok');
+    refreshSignList();
+  }catch(e){msg($('signMsg'),'签名失败: '+e.message,'err')}
+  $('btnSign').disabled=false;$('btnSign').textContent='签名并生成 .sig.json';
+});
+$('btnVerifySign').addEventListener('click',async()=>{
+  const sigInput=document.createElement('input');
+  sigInput.type='file';sigInput.accept='.json,.sig.json';
+  sigInput.onchange=async()=>{
+    const sf=sigInput.files[0];if(!sf)return;
+    const sigText=await sf.text();
+    if(!signFile.data){msg($('signMsg'),'请先选择原始文件进行验证','err');return}
+    $('btnVerifySign').disabled=true;
+    try{
+      const d=await api('/api/v1/git/sign/verify',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({data:signFile.data,sig:sigText})});
+      if(d.valid){
+        msg($('signMsg'),'签名验证：✅ 有效'+(d.signer?'（'+esc(d.signer)+' · '+esc(d.level||'?')+' · '+esc(d.algorithm||'?')+'）':'')+(d.certExpiry?' · 有效期至 '+esc(d.certExpiry):''),'ok');
+      }else{
+        msg($('signMsg'),'签名验证：❌ 无效'+(d.error?'：'+esc(d.error):''),'err');
+      }
+    }catch(e){msg($('signMsg'),'验证失败: '+e.message,'err')}
+    $('btnVerifySign').disabled=false;
+  };
+  sigInput.click();
+});
+async function refreshSignList(){
+  const pane=$('signOutList');
+  try{
+    const d=await api('/api/v1/git/sign/list');
+    if(!d.files.length){pane.innerHTML='<div class="empty">暂无生成的签名文件</div>';return}
+    pane.innerHTML='<div class="card"><table><thead><tr><th>文件</th><th>大小</th><th>生成时间</th><th>操作</th></tr></thead><tbody>'+
+      d.files.map(f=>`<tr>
+        <td class="mono">${esc(f.fileName)}</td>
+        <td>${fmtSize(f.size)}</td>
+        <td style="color:var(--text-secondary)">${fmtTime(f.mtime)}</td>
+        <td class="op-row" style="margin:0">
+          <button class="btn btn-primary btn-sm" data-sign-dl="${esc(f.downloadUrl)}" data-name="${esc(f.fileName)}">下载</button>
+          <button class="btn btn-danger btn-sm" data-sign-del="${esc(f.fileName)}">删除</button>
+        </td></tr>`).join('')+'</tbody></table></div>';
+  }catch(e){pane.innerHTML='<div class="empty">加载失败: '+esc(e.message)+'</div>'}
+}
+$('btnSignRefresh').addEventListener('click',refreshSignList);
+$('signDl').addEventListener('click',()=>{
+  const u=$('signDlUrl').value;
+  if(u)downloadDirect(u,u.split('/').pop()||'signature.sig.json');
+});
+
+// ===== archive embedded-signature check / resign =====
+let arcFile={name:'',data:''};
+$('arcInput').addEventListener('change',e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  if(f.size>200*1024*1024){alert('压缩包超过 200MB 限制');return}
+  arcFile={name:f.name,data:''};
+  const reader=new FileReader();
+  reader.onload=()=>{arcFile.data=String(reader.result).split(',')[1]};
+  reader.readAsDataURL(f);
+  msg($('arcMsg'),'已选择: '+f.name+' ('+fmtSize(f.size)+')','ok');
+  $('arcResult').style.display='none';
+  $('arcDlRow').style.display='none';
+});
+$('btnArcVerify').addEventListener('click',async()=>{
+  if(!arcFile.data){msg($('arcMsg'),'请先选择压缩包','err');return}
+  const b=$('btnArcVerify');b.disabled=true;
+  msg($('arcMsg'),'校验中…','');
+  $('arcResult').style.display='none';
+  try{
+    const d=await api('/api/v1/git/sign/archive/verify',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({fileName:arcFile.name,data:arcFile.data})});
+    $('arcResult').style.display='block';
+    if(d.valid){
+      $('arcResult').textContent=`✅ 内嵌签名有效
+等级: ${d.level||'?'} | 算法: ${d.algorithm} | 签名者: ${d.signer||'?'} | 文件数: ${d.fileCount}
+时间戳: ${d.timestamp||'-'}`;
+      msg($('arcMsg'),'内嵌签名校验通过','ok');
+    }else{
+      $('arcResult').textContent='❌ '+esc(d.error||'签名无效');
+      msg($('arcMsg'),'校验未通过','err');
+    }
+  }catch(e){msg($('arcMsg'),'校验失败: '+e.message,'err')}
+  b.disabled=false;
+});
+$('btnArcResign').addEventListener('click',async()=>{
+  if(!arcFile.data){msg($('arcMsg'),'请先选择压缩包','err');return}
+  const pass=$('arcPass').value;
+  if(!pass){msg($('arcMsg'),'请输入签名密码','err');return}
+  const b=$('btnArcResign');b.disabled=true;b.textContent='签名中…';
+  msg($('arcMsg'),'重新签名中（解压→哈希→签名→打包）…','');
+  try{
+    const d=await api('/api/v1/git/sign/archive/resign',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({password:pass,fileName:arcFile.name,data:arcFile.data,level:$('arcLevel').value})});
+    $('arcResult').style.display='block';
+    $('arcResult').textContent='✅ 重签名完成: '+d.fileName;
+    $('arcDlRow').style.display='flex';
+    $('arcDl').onclick=()=>downloadDirect(d.downloadUrl,d.fileName);
+    msg($('arcMsg'),'重签名成功','ok');
+    refreshSignList();
+  }catch(e){msg($('arcMsg'),'重签名失败: '+e.message,'err')}
+  b.disabled=false;b.textContent='重新签名并打包';
+});
+$('signOutList').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-sign-del],button[data-sign-dl]');if(!b)return;
+  if(b.dataset.signDl){
+    downloadDirect(b.dataset.signDl,b.dataset.name);
+    return;
+  }
+  if(!confirm('删除 '+b.dataset.signDel+'？'))return;
+  try{await api('/api/v1/git/sign/'+encodeURIComponent(b.dataset.signDel),{method:'DELETE'});refreshSignList()}
+  catch(err){alert(err.message)}
+});
+
+// ===== about =====
+async function loadAbout(){
+  try{
+    const d=await api('/api/v1/git/about');
+    $('aboutBody').innerHTML=`<p><b>${esc(d.name)}</b> v${esc(d.version)} · ${esc(d.description)}</p>
+      <p class="hint" style="margin-top:8px">中转工作区: <code>${esc(d.workspace)}</code> · deb 输出: <code>${esc(d.debDir)}</code> · 签名输出: <code>${esc(d.sigDir)}</code><br>
+      内置加密签名密钥: ${d.hasEncryptedKey?'<span class="badge ok">已内置(AES-256-GCM)</span>':'<span class="badge bad">缺失</span>'}</p>`;
+  }catch(e){$('aboutBody').innerHTML='<div class="msg err">'+esc(e.message)+'</div>'}
+}
+
+// ===== init =====
+(async function init(){
+  await loadSettings();
+  await checkStatus();
+  ensureGitlabFrame();
+  refreshProjects();
+  refreshWorkspace();
+  loadAbout();
+  refreshIpmState();
+  refreshDebList();
+  refreshSignList();
+})();
+</script>
+</body>
+</html>

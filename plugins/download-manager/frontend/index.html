@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<script src="/ipm-token-safe.js"></script>
+<title>下载管理器</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg-page: #f5f5f7;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --bg-hover: #f3f2f1;
+  --bg-active: #edebe9;
+  --bg-subtle: #fafafa;
+  --text-primary: #1a1a1a;
+  --text-secondary: #616161;
+  --text-tertiary: #8a8a8a;
+  --border: #e1e1e1;
+  --border-strong: #d1d1d1;
+  --border-focus: #0078d4;
+  --accent: #0078d4;
+  --accent-hover: #106ebe;
+  --accent-active: #005a9e;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(0, 120, 212, 0.08);
+  --danger: #d13438;
+  --danger-hover: #b02e2e;
+  --danger-soft: rgba(209, 52, 56, 0.08);
+  --success: #107c10;
+  --success-soft: rgba(16, 124, 16, 0.08);
+  --warning: #d97e00;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+html.dark {
+  color-scheme: dark;
+  --bg-page: #1b1b1f;
+  --bg-card: #2b2b2f;
+  --bg-input: #3b3b3f;
+  --bg-hover: #3b3b3f;
+  --bg-active: #4b4b4f;
+  --bg-subtle: #25252a;
+  --text-primary: #e8e8ea;
+  --text-secondary: #b0b0b8;
+  --text-tertiary: #80808a;
+  --border: #3f3f45;
+  --border-strong: #50505a;
+  --border-focus: #60a8ff;
+  --accent: #60a8ff;
+  --accent-hover: #4090e0;
+  --accent-active: #3080d0;
+  --accent-fg: #0a1a2a;
+  --accent-soft: rgba(96, 168, 255, 0.15);
+  --danger: #ff8c8e;
+  --danger-hover: #ff6e72;
+  --danger-soft: rgba(255, 140, 142, 0.15);
+  --success: #6dd169;
+  --success-soft: rgba(109, 209, 105, 0.15);
+  --warning: #ffb95c;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4), 0 0 0 1px rgba(0,0,0,0.2);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.5);
+}
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, 'Microsoft YaHei', '微软雅黑', sans-serif;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+.header {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: var(--shadow-sm);
+}
+.header-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+.header h1 { font-size: 18px; font-weight: 600; }
+.header .subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.header .spacer { flex: 1; }
+.header .pill {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.tabs {
+  display: flex;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  gap: 2px;
+  position: sticky;
+  top: 76px;
+  z-index: 9;
+}
+.tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 12px 18px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 500;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.tab:hover { background: var(--bg-hover); color: var(--text-primary); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+main { padding: 22px 28px 40px; flex: 1; max-width: 1100px; margin: 0 auto; width: 100%; }
+.pane { display: none; }
+.pane.active { display: block; }
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.card h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+.card .desc { color: var(--text-secondary); font-size: 13px; margin-bottom: 14px; }
+.form-group { margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
+.form-group label {
+  font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: .4px;
+}
+input[type=text], textarea, select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+textarea { resize: vertical; min-height: 80px; font-family: 'JetBrains Mono', Consolas, 'Cascadia Code', monospace; font-size: 13px; }
+input[type=text]:focus, textarea:focus, select:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 1px var(--border-focus);
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+/* ----- Fluent Design 2 button ----- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+  user-select: none;
+}
+.btn:hover { background: var(--bg-hover); border-color: var(--border-focus); }
+.btn:active { background: var(--bg-active); }
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+}
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.primary:active { background: var(--accent-active); border-color: var(--accent-active); }
+.btn.subtle { background: transparent; border-color: transparent; color: var(--text-secondary); }
+.btn.subtle:hover { background: var(--bg-hover); color: var(--text-primary); border-color: transparent; }
+.btn.danger { color: var(--danger); }
+.btn.danger:hover { background: var(--danger-soft); border-color: var(--danger); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ----- Fluent Design 2 file picker ----- */
+.file-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  transition: border-color .15s, box-shadow .15s;
+}
+.file-picker:hover { border-color: var(--border-focus); }
+.file-picker:focus-within { border-color: var(--border-focus); box-shadow: 0 0 0 1px var(--border-focus); }
+.file-picker input[type=file] {
+  position: absolute;
+  width: 1px; height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.file-picker label.file-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s;
+  user-select: none;
+}
+.file-picker label.file-trigger:hover { background: var(--accent-hover); }
+.file-picker label.file-trigger:active { background: var(--accent-active); }
+.file-picker .file-name {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', Consolas, 'Cascadia Code', monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ----- Fluent Design 2 number input with ± buttons ----- */
+.num-input {
+  display: grid;
+  grid-template-columns: 32px 1fr 32px;
+  align-items: stretch;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  overflow: hidden;
+  transition: border-color .15s, box-shadow .15s;
+}
+.num-input:hover { border-color: var(--border-focus); }
+.num-input:focus-within { border-color: var(--border-focus); box-shadow: 0 0 0 1px var(--border-focus); }
+.num-input button {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 16px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background .15s, color .15s;
+}
+.num-input button:hover { background: var(--bg-hover); color: var(--text-primary); }
+.num-input button:active { background: var(--bg-active); }
+.num-input input {
+  border: none;
+  border-radius: 0;
+  text-align: center;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  width: 100%;
+  padding: 8px 4px;
+  -moz-appearance: textfield;
+}
+.num-input input::-webkit-outer-spin-button,
+.num-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* ----- select ----- */
+select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
+                    linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 30px;
+}
+
+.status-bar {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.status-bar.ok { background: var(--success-soft); color: var(--success); }
+.status-bar.err { background: var(--danger-soft); color: var(--danger); }
+.empty {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-tertiary);
+}
+.empty .icon { font-size: 36px; margin-bottom: 8px; }
+.task-list { display: flex; flex-direction: column; gap: 10px; }
+.task {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color .15s;
+}
+.task:hover { border-color: var(--border-strong); }
+.task-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.task-title { font-size: 14px; font-weight: 600; word-break: break-all; flex: 1; }
+.task-status {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: .3px;
+}
+.task-status.active   { background: var(--accent-soft); color: var(--accent); }
+.task-status.waiting  { background: var(--bg-hover); color: var(--text-secondary); }
+.task-status.paused   { background: var(--warning); color: white; }
+.task-status.complete { background: var(--success-soft); color: var(--success); }
+.task-status.error    { background: var(--danger-soft); color: var(--danger); }
+.task-status.removed,
+.task-status.unknown  { background: var(--bg-hover); color: var(--text-tertiary); }
+.task-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 4px;
+}
+.task-meta b { color: var(--text-primary); font-weight: 600; }
+.task-progress {
+  height: 6px;
+  background: var(--bg-active);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.task-progress > div {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width .3s;
+}
+.task-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.task-actions .btn { padding: 5px 12px; font-size: 12px; }
+pre {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-family: 'JetBrains Mono', Consolas, 'Cascadia Code', monospace;
+  font-size: 12px;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 220px;
+  overflow: auto;
+  margin-top: 10px;
+}
+pre:empty { display: none; }
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  box-shadow: var(--shadow-md);
+  font-size: 13px;
+  z-index: 100;
+  max-width: 360px;
+  animation: toast-in .25s;
+}
+.toast.err { border-left-color: var(--danger); }
+.toast.ok  { border-left-color: var(--success); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.health-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.health-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+}
+.health-card .hc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.health-card .hc-title { font-weight: 600; font-size: 14px; }
+.health-card .hc-role { font-size: 11px; color: var(--text-secondary); margin-bottom: 10px; }
+.health-card .hc-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 3px 0; border-bottom: 1px dashed var(--border); }
+.health-card .hc-row:last-child { border-bottom: none; }
+.health-card .hc-row .k { color: var(--text-secondary); }
+.health-card .hc-row .v { text-align: right; word-break: break-all; max-width: 60%; }
+.health-card .hc-detail { margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.badge.ok { background: var(--success-soft); color: var(--success); }
+.badge.warn { background: var(--warning-soft, #fff4dc); color: var(--warning); }
+.badge.err { background: var(--danger-soft); color: var(--danger); }
+</style>
+<script>
+(function(){
+  try {
+    var d = localStorage.getItem('ipm-dark');
+    var initialDark = (d === 'true');
+    if (initialDark) document.documentElement.classList.add('dark');
+
+    window.addEventListener('message', function(e){
+      if (e.data && e.data.type === 'theme') {
+        var isDark = !!e.data.isDark;
+        document.documentElement.classList.toggle('dark', isDark);
+        try { localStorage.setItem('ipm-dark', isDark ? 'true' : 'false'); } catch(_) {}
+      }
+    });
+    // Cross-frame storage sync (parent updates localStorage → iframe picks it up)
+    window.addEventListener('storage', function(e){
+      if (e.key === 'ipm-dark') {
+        var isDark = (e.newValue === 'true');
+        document.documentElement.classList.toggle('dark', isDark);
+      }
+    });
+
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({type:'theme-request'}, '*');
+    }
+  } catch (_) {}
+})();
+</script>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-icon">📥</div>
+    <div>
+      <h1>下载管理器</h1>
+      <div class="subtitle">aria2c · 多协议 · 自动入库私人文件</div>
+    </div>
+    <div class="spacer"></div>
+    <span id="engine-pill" class="pill" title="aria2c 引擎状态">检查中…</span>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="tasks">下载任务</button>
+    <button class="tab" data-tab="add">添加下载</button>
+    <button class="tab" data-tab="ed2k">ed2k 工具</button>
+    <button class="tab" data-tab="health">组件状态</button>
+  </nav>
+
+  <main>
+    <section class="pane active" data-pane="tasks">
+      <div class="actions" style="margin-bottom:14px">
+        <button class="btn" id="refresh-btn">刷新</button>
+        <button class="btn subtle" id="auto-refresh-toggle">自动刷新: 开</button>
+      </div>
+      <div id="tasks-list"></div>
+    </section>
+
+    <section class="pane" data-pane="health">
+      <div class="actions" style="margin-bottom:14px">
+        <button class="btn" id="health-refresh-btn">重新检测</button>
+        <button class="btn" id="health-restart-btn">重启组件</button>
+        <span style="font-size:12px;color:var(--text-secondary)">显示各下载组件(引擎)的二进制、守护进程与 WebUI 状态</span>
+      </div>
+      <div id="health-list"></div>
+    </section>
+
+    <section class="pane" data-pane="add">
+      <div class="card">
+        <h3>新建下载任务</h3>
+        <div class="desc">支持磁力 (magnet:)、BitTorrent (HTTP/HTTPS 种子链接)、HTTP/HTTPS、FTP、ed2k/ed2ks。</div>
+        <div class="form-group">
+          <label>下载链接</label>
+          <textarea id="url-input" rows="3" placeholder="magnet:?xt=urn:btih:...&#10;ed2k://|file|name|size|hash|/&#10;https://example.com/file.zip"></textarea>
+        </div>
+        <div class="form-group">
+          <label>保存文件名 (可选)</label>
+          <input type="text" id="filename-input" placeholder="留空则自动">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>分片数 (1-16)</label>
+            <div class="num-input">
+              <button type="button" data-target="split-input" data-step="-1">−</button>
+              <input type="number" id="split-input" min="1" max="16" value="16">
+              <button type="button" data-target="split-input" data-step="1">+</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>每服务器连接数 (1-16)</label>
+            <div class="num-input">
+              <button type="button" data-target="conn-input" data-step="-1">−</button>
+              <input type="number" id="conn-input" min="1" max="16" value="16">
+              <button type="button" data-target="conn-input" data-step="1">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Referer (可选, HTTP 头)</label>
+          <input type="text" id="referer-input" placeholder="https://example.com/">
+        </div>
+        <div id="add-status"></div>
+        <div class="actions">
+          <button class="btn primary" id="add-btn">开始下载</button>
+          <button class="btn" id="parse-btn">解析 ed2k</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>上传 .torrent 文件</h3>
+        <div class="desc">从本地选择 .torrent 文件，自动加入下载队列。</div>
+        <div class="file-picker">
+          <input type="file" id="torrent-file" accept=".torrent,application/x-bittorrent">
+          <label for="torrent-file" class="file-trigger">📎 选择文件</label>
+          <span class="file-name" id="torrent-file-name">未选择文件</span>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="torrent-btn">上传并下载</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="ed2k">
+      <div class="card">
+        <h3>解析 ed2k:// 链接</h3>
+        <div class="desc">识别 ed2k / ed2ks 链接中的文件名、大小、哈希。</div>
+        <textarea id="ed2k-url" rows="3" placeholder="ed2k://|file|ubuntu-22.04.iso|4000000000|abcdef0123456789abcdef0123456789|/"></textarea>
+        <div class="actions">
+          <button class="btn primary" id="ed2k-parse-btn">解析</button>
+        </div>
+        <pre id="ed2k-parse-result"></pre>
+      </div>
+
+      <div class="card">
+        <h3>计算本地文件的 ed2k 哈希</h3>
+        <div class="desc">按 eDonkey 规范计算 9500KB 分块的 MD4 摘要。</div>
+        <div class="file-picker">
+          <input type="file" id="ed2k-hash-file">
+          <label for="ed2k-hash-file" class="file-trigger">📎 选择文件</label>
+          <span class="file-name" id="ed2k-hash-file-name">未选择文件</span>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="ed2k-hash-btn">计算哈希</button>
+        </div>
+        <pre id="ed2k-hash-result"></pre>
+      </div>
+
+      <div class="card">
+        <h3>生成本地文件的 ed2k:// 链接</h3>
+        <div class="file-picker">
+          <input type="file" id="ed2k-make-file">
+          <label for="ed2k-make-file" class="file-trigger">📎 选择文件</label>
+          <span class="file-name" id="ed2k-make-file-name">未选择文件</span>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>协议</label>
+            <select id="ed2k-scheme">
+              <option value="ed2k">ed2k://</option>
+              <option value="ed2ks">ed2ks://</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="ed2k-make-btn">生成</button>
+        </div>
+        <pre id="ed2k-make-result"></pre>
+      </div>
+    </section>
+
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const API_BASE = '/api/v1/download-manager';
+
+  // Main app writes its session token here; the plugin iframe shares the same
+  // origin, so a logged-in user never needs to paste an API token.
+  function getSessionToken() {
+    try { return window.IPM_TOKEN_SAFE ? window.IPM_TOKEN_SAFE.getSession() : (localStorage.getItem('ipm-session') || ''); } catch { return ''; }
+  }
+
+  function getToken() {
+    try {
+      return window.IPM_TOKEN_SAFE ? window.IPM_TOKEN_SAFE.getToken() : (getSessionToken() || localStorage.getItem('ipm-api-key') || '');
+    } catch { return ''; }
+  }
+
+  function storeKey(k) {
+    try {
+      if (window.IPM_TOKEN_SAFE) { window.IPM_TOKEN_SAFE.setApiKey(k); return; }
+      if (k) localStorage.setItem('ipm-api-key', k);
+      else localStorage.removeItem('ipm-api-key');
+    } catch {}
+  }
+
+  // Single-instance key dialog — repeated calls reuse the same prompt instead
+  // of stacking overlapping boxes.
+  let _askPromise = null;
+  function askApiKey() {
+    if (_askPromise) return _askPromise;
+    _askPromise = new Promise(resolve => {
+      const mask = document.createElement('div');
+      mask.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center;';
+      const box = document.createElement('div');
+      box.style.cssText = 'background:var(--bg-card,#fff);color:var(--text-primary,#1a1a1a);padding:24px;border-radius:8px;width:min(420px,90vw);box-shadow:0 8px 32px rgba(0,0,0,.3);';
+      box.innerHTML = '<h3 style="margin:0 0 10px;font-size:16px;">需要 API 令牌</h3>' +
+        '<p style="font-size:13px;margin:0 0 12px;color:var(--text-secondary,#616161);">此插件需要访问主服务 API。请先在主应用「系统管理 → API 令牌」中创建一个<b>读写权限</b>的令牌，或在主应用登录后重试（登录会话可自动使用）。令牌仅保存在本浏览器。</p>' +
+        '<input id="ipm-key-input" type="password" placeholder="粘贴 API 令牌" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border,#d1d1d1);border-radius:4px;font-size:14px;background:var(--bg-input,#fff);color:var(--text-primary,#1a1a1a);"/>' +
+        '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">' +
+        '<button id="ipm-key-cancel" style="padding:6px 14px;border:1px solid var(--border,#d1d1d1);background:transparent;border-radius:4px;cursor:pointer;color:var(--text-primary,#1a1a1a);">取消</button>' +
+        '<button id="ipm-key-save" style="padding:6px 14px;border:none;background:var(--accent,#0078d4);color:#fff;border-radius:4px;cursor:pointer;">保存并继续</button></div>';
+      mask.appendChild(box);
+      document.body.appendChild(mask);
+      const inp = box.querySelector('#ipm-key-input');
+      const finish = (v) => { _askPromise = null; mask.remove(); resolve(v); };
+      box.querySelector('#ipm-key-save').addEventListener('click', () => {
+        const v = inp.value.trim();
+        if (!v) { inp.focus(); return; }
+        storeKey(v);
+        finish(v);
+      });
+      box.querySelector('#ipm-key-cancel').addEventListener('click', () => finish(''));
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') box.querySelector('#ipm-key-save').click(); });
+      setTimeout(() => inp.focus(), 50);
+    });
+    return _askPromise;
+  }
+
+  // Token resolution order: main-app session → plugin settings apiKey → local
+  // stored key → interactive prompt.
+  async function ensureApiKey() {
+    const s = getSessionToken();
+    if (s) return s;
+    let t = '';
+    try { t = window.IPM_TOKEN_SAFE ? window.IPM_TOKEN_SAFE.getApiKey() : (localStorage.getItem('ipm-api-key') || ''); } catch {}
+    if (t) return t;
+    return askApiKey();
+  }
+
+  async function call(path, options = {}) {
+    const doCall = (token) => {
+      const opts = { ...options };
+      const headers = { ...(options.headers || {}) };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+
+      let body = opts.body;
+      if (body !== undefined && !(body instanceof FormData)) {
+        if (typeof body !== 'string') body = JSON.stringify(body);
+        if (!headers['Content-Type'] && !headers['content-type']) {
+          headers['Content-Type'] = 'application/json';
+        }
+      }
+      opts.body = body;
+      opts.headers = headers;
+
+      return fetch(API_BASE + path, opts);
+    };
+
+    let t = await ensureApiKey();
+    let res;
+    try {
+      res = await doCall(t);
+    } catch (netErr) {
+      throw new Error('网络错误: ' + (netErr && netErr.message ? netErr.message : String(netErr)) + ' — ' + API_BASE + path);
+    }
+
+    // Token rejected — clear it and ask again (once).
+    if (res.status === 401 && t) {
+      storeKey('');
+      const t2 = await askApiKey();
+      if (t2) {
+        try { res = await doCall(t2); }
+        catch (netErr) {
+          throw new Error('网络错误: ' + (netErr && netErr.message ? netErr.message : String(netErr)) + ' — ' + API_BASE + path);
+        }
+      }
+    }
+
+    const url = API_BASE + path;
+    const json = await res.json().catch(() => null);
+    if (!res.ok || (json && json.code !== undefined && json.code !== 200)) {
+      const detail = json && json.message ? json.message : 'HTTP ' + res.status + ' ' + res.statusText;
+      throw new Error('请求失败 [' + res.status + '] ' + url + ' — ' + detail);
+    }
+    return json.data;
+  }
+
+  // --- Toast ---
+  function toast(msg, kind = 'ok') {
+    const el = document.createElement('div');
+    el.className = 'toast ' + (kind === 'err' ? 'err' : 'ok');
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; }, 2200);
+    setTimeout(() => { try { el.remove(); } catch {} }, 2600);
+  }
+
+  // --- Tabs ---
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.dataset.pane === target));
+      if (target === 'tasks') loadTasks();
+      if (target === 'health') loadHealth();
+    });
+  });
+
+  // --- Format helpers ---
+  function fmtBytes(n) {
+    if (!n || n < 0) return '0 B';
+    const u = ['B','KB','MB','GB','TB'];
+    let i = 0;
+    while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+    return n.toFixed(i ? 2 : 0) + ' ' + u[i];
+  }
+  function fmtSpeed(n) { return fmtBytes(n) + '/s'; }
+  function fmtName(url) {
+    if (!url) return '(空)';
+    if (url.startsWith('magnet:')) return url.substring(0, 60) + (url.length > 60 ? '…' : '');
+    if (url.startsWith('ed2k')) return url.split('|')[3] || url;
+    try { return decodeURIComponent(url.split('/').pop().split('?')[0]) || url; }
+    catch { return url; }
+  }
+  function shortHash(h) { return h ? (h.slice(0, 8) + '…' + h.slice(-6)) : ''; }
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  // --- File pickers (Fluent Design 2) ---
+  function bindFilePicker(inputId, nameId) {
+    const input = document.getElementById(inputId);
+    const name = document.getElementById(nameId);
+    if (!input || !name) return;
+    input.addEventListener('change', () => {
+      const f = input.files && input.files[0];
+      name.textContent = f ? (f.name + ' · ' + fmtBytes(f.size)) : '未选择文件';
+    });
+  }
+  bindFilePicker('torrent-file', 'torrent-file-name');
+  bindFilePicker('ed2k-hash-file', 'ed2k-hash-file-name');
+  bindFilePicker('ed2k-make-file', 'ed2k-make-file-name');
+
+  // --- Number input steppers ---
+  document.querySelectorAll('.num-input button[data-target]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.target);
+      if (!input) return;
+      const step = parseInt(btn.dataset.step, 10);
+      const cur = parseInt(input.value, 10);
+      const min = input.min !== '' ? parseInt(input.min, 10) : -Infinity;
+      const max = input.max !== '' ? parseInt(input.max, 10) : Infinity;
+      const next = Math.min(max, Math.max(min, (Number.isFinite(cur) ? cur : 0) + step));
+      input.value = next;
+      input.dispatchEvent(new Event('change'));
+    });
+  });
+
+  // --- Engine pill ---
+  async function refreshEngine() {
+    const el = document.getElementById('engine-pill');
+    let data;
+    try { data = await call('/health'); }
+    catch (e) {
+      el.textContent = '状态未知';
+      el.style.background = 'var(--danger-soft)';
+      el.style.color = 'var(--danger)';
+      el.title = e.message;
+      return;
+    }
+    const engs = data.engines || {};
+    const list = Object.keys(engs);
+    const okCount = list.filter((k) => engs[k] && engs[k].ok).length;
+    const anyBinary = list.filter((k) => engs[k] && engs[k].binary).length;
+    if (okCount === list.length && list.length > 0) {
+      el.textContent = '组件正常';
+      el.style.background = 'var(--success-soft)';
+      el.style.color = 'var(--success)';
+    } else if (anyBinary > 0) {
+      el.textContent = okCount + '/' + list.length + ' 组件就绪';
+      el.style.background = 'var(--warning-soft, #fff4dc)';
+      el.style.color = 'var(--warning)';
+    } else {
+      el.textContent = '组件缺失';
+      el.style.background = 'var(--danger-soft)';
+      el.style.color = 'var(--danger)';
+    }
+    el.title = list.map((k) => k + ': ' + ((engs[k] && engs[k].detail) || '?')).join('\n');
+  }
+
+  // --- Component health page ---
+  async function loadHealth() {
+    const container = document.getElementById('health-list');
+    if (!container) return;
+    let data;
+    try { data = await call('/health'); }
+    catch (e) {
+      container.innerHTML = '<div class="status-bar err">' + escapeHtml(e.message) + '</div>';
+      return;
+    }
+    const engs = data.engines || {};
+    const cards = Object.keys(engs).map((k) => {
+      const e = engs[k] || {};
+      const badgeCls = e.ok ? 'ok' : (e.binary ? 'warn' : 'err');
+      const badgeText = e.ok ? '正常' : (e.binary ? '未就绪' : '缺失');
+      const rows = [];
+      if (e.binary) rows.push(['可执行文件', e.binary]);
+      if (e.missing && e.missing.length) rows.push(['缺失组件', e.missing.join(' / ')]);
+      if (e.running !== undefined) rows.push(['下载进程', e.running ? '运行中' : '未运行']);
+      if (e.daemon !== undefined) rows.push(['守护进程', e.daemon ? '运行中' : '未运行']);
+      if (e.webui !== undefined) rows.push(['WebUI', e.webui + (e.reachable ? ' · 可达' : ' · 不可达')]);
+      if (e.version) rows.push(['版本', e.version]);
+      if (e.home) rows.push(['数据目录', e.home]);
+      if (e.lastError) rows.push(['启动错误', e.lastError]);
+      if (e.elapsedMs !== undefined) rows.push(['检测耗时', e.elapsedMs + ' ms']);
+      return `<div class="health-card">
+        <div class="hc-head">
+          <span class="hc-title">${escapeHtml(e.name || k)}</span>
+          <span class="badge ${badgeCls}">${badgeText}</span>
+        </div>
+        <div class="hc-role">${escapeHtml(e.role || '')}</div>
+        ${rows.map(([k2, v]) => `<div class="hc-row"><span class="k">${escapeHtml(k2)}</span><span class="v">${escapeHtml(v)}</span></div>`).join('')}
+        <div class="hc-detail">${escapeHtml(e.detail || '')}</div>
+      </div>`;
+    }).join('');
+    const dirs = [];
+    if (data.downloadDir) dirs.push('HTTP 下载目录: ' + data.downloadDir);
+    if (data.btDir) dirs.push('BT 下载目录: ' + data.btDir);
+    container.innerHTML = cards +
+      (dirs.length ? `<div style="margin-top:12px;font-size:12px;color:var(--text-secondary)">${dirs.map(escapeHtml).join('<br>')}</div>` : '');
+  }
+
+  document.getElementById('health-refresh-btn').addEventListener('click', loadHealth);
+  document.getElementById('health-restart-btn').addEventListener('click', async () => {
+    const btn = document.getElementById('health-restart-btn');
+    btn.disabled = true;
+    btn.textContent = '重启中…';
+    try {
+      await call('/health/restart', { method: 'POST' });
+      toast('已在后台重启 qBittorrent / aMule,稍后重新检测', 'ok');
+      setTimeout(loadHealth, 8000);
+    } catch (e) {
+      toast('重启失败: ' + e.message, 'err');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '重启组件';
+    }
+  });
+
+  // --- Tasks ---
+  let _autoRefresh = true;
+  let _refreshTimer = null;
+
+  function startAutoRefresh() {
+    if (_refreshTimer) return;
+    _refreshTimer = setInterval(() => { if (_autoRefresh) loadTasks(); }, 2500);
+  }
+
+  document.getElementById('auto-refresh-toggle').addEventListener('click', (e) => {
+    _autoRefresh = !_autoRefresh;
+    e.target.textContent = '自动刷新: ' + (_autoRefresh ? '开' : '关');
+  });
+
+  document.getElementById('refresh-btn').addEventListener('click', loadTasks);
+
+  async function loadTasks() {
+    const container = document.getElementById('tasks-list');
+    let data;
+    try { data = await call('/tasks'); }
+    catch (e) {
+      container.innerHTML = '<div class="status-bar err">' + escapeHtml(e.message) + '</div>';
+      return;
+    }
+    if (!data || data.length === 0) {
+      container.innerHTML = '<div class="empty"><div class="icon">📂</div>暂无下载任务<br><span style="font-size:12px">去"添加下载"标签页新建一个任务吧</span></div>';
+      return;
+    }
+    container.innerHTML = '<div class="task-list">' + data.map(renderTask).join('') + '</div>';
+    container.querySelectorAll('[data-act]').forEach(btn => {
+      btn.addEventListener('click', () => handleAction(btn));
+    });
+  }
+
+  function renderTask(t) {
+    const status = (t.status || 'unknown').toLowerCase();
+    const total = parseInt(t.totalLength || 0);
+    const done = parseInt(t.completedLength || 0);
+    const pct = total > 0 ? Math.min(100, Math.round(done * 100 / total)) : 0;
+    const name = t.name || (t.bittorrent && t.bittorrent.info ? t.bittorrent.info.name : null) || fmtName(t.source);
+    const statusLabel = {
+      active: '下载中', waiting: '等待中', paused: '已暂停',
+      complete: '已完成', error: '出错', removed: '已移除', unknown: '未知'
+    }[status] || status;
+
+    const meta = [];
+    meta.push(`<span><b>${fmtBytes(done)}</b> / ${fmtBytes(total)} (${pct}%)</span>`);
+    if (status === 'active') meta.push(`<span>↓ ${fmtSpeed(t.downloadSpeed || 0)}</span>`);
+    const ih = t.infoHash || (t.bittorrent && t.bittorrent.infoHash);
+    if (t.numSeeders !== undefined && t.numSeeders !== null && ih) {
+      meta.push(`<span>种子: ${t.numSeeders}</span>`);
+    }
+    if (ih) meta.push(`<span title="${escapeHtml(ih)}">InfoHash: ${shortHash(ih)}</span>`);
+    if (t.errorMessage) meta.push(`<span style="color:var(--danger)">${escapeHtml(t.errorMessage)}</span>`);
+
+    const actions = [];
+    if (status === 'active')   actions.push(`<button class="btn subtle" data-act="pause"   data-gid="${t.gid}">⏸ 暂停</button>`);
+    if (status === 'paused')   actions.push(`<button class="btn subtle" data-act="resume"  data-gid="${t.gid}">▶ 继续</button>`);
+    if (status === 'complete') actions.push(`<button class="btn primary" data-act="import" data-gid="${t.gid}">⬇ 导入私人文件</button>`);
+    if (status !== 'removed')  actions.push(`<button class="btn danger"  data-act="remove"  data-gid="${t.gid}">移除</button>`);
+
+    const progressBar = status === 'complete' ? '' :
+      `<div class="task-progress"><div style="width:${pct}%"></div></div>`;
+
+    return `
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">${escapeHtml(name)}</div>
+          <span class="task-status ${status}">${statusLabel}</span>
+        </div>
+        <div class="task-meta">${meta.join('')}</div>
+        ${progressBar}
+        <div class="task-actions">${actions.join('')}</div>
+      </div>`;
+  }
+
+  async function handleAction(btn) {
+    const act = btn.dataset.act;
+    const gid = btn.dataset.gid;
+    btn.disabled = true;
+    try {
+      if (act === 'pause')   await call(`/tasks/${gid}/pause`,   { method: 'POST' });
+      if (act === 'resume')  await call(`/tasks/${gid}/resume`,  { method: 'POST' });
+      if (act === 'remove')  await call(`/tasks/${gid}`,         { method: 'DELETE' });
+      if (act === 'import') {
+        const data = await call(`/tasks/${gid}/import`, { method: 'POST', body: {} });
+        toast(`已导入 ${data.count} 个文件到私人文件库`, 'ok');
+      }
+      await loadTasks();
+    } catch (e) {
+      toast('操作失败: ' + e.message, 'err');
+      btn.disabled = false;
+    }
+  }
+
+  // --- Add ---
+  document.getElementById('add-btn').addEventListener('click', async () => {
+    const url = document.getElementById('url-input').value.trim();
+    const filename = document.getElementById('filename-input').value.trim();
+    const split = document.getElementById('split-input').value;
+    const conn = document.getElementById('conn-input').value;
+    const referer = document.getElementById('referer-input').value.trim();
+    const statusEl = document.getElementById('add-status');
+    if (!url) { statusEl.innerHTML = '<div class="status-bar err">请输入下载链接</div>'; return; }
+
+    const body = { url };
+    if (filename) body.filename = filename;
+    if (split) body.split = parseInt(split, 10);
+    if (conn) body.maxConnectionPerServer = parseInt(conn, 10);
+    if (referer) body.header = [`Referer: ${referer}`];
+
+    try {
+      const data = await call('/tasks', { method: 'POST', body });
+      statusEl.innerHTML = '<div class="status-bar ok">任务已创建: ' + escapeHtml(data.gid) + '</div>';
+      document.getElementById('url-input').value = '';
+      setTimeout(() => loadTasks(), 300);
+      document.querySelector('.tab[data-tab=tasks]').click();
+    } catch (e) {
+      statusEl.innerHTML = '<div class="status-bar err">' + escapeHtml(e.message) + '</div>';
+    }
+  });
+
+  document.getElementById('parse-btn').addEventListener('click', async () => {
+    const url = document.getElementById('url-input').value.trim();
+    const statusEl = document.getElementById('add-status');
+    if (!url) { statusEl.innerHTML = '<div class="status-bar err">请输入链接</div>'; return; }
+    try {
+      const data = await call('/ed2k/parse', { method: 'POST', body: { url } });
+      statusEl.innerHTML = `<div class="status-bar ok">已解析</div><pre>${escapeHtml(JSON.stringify(data, null, 2))}</pre>`;
+    } catch (e) {
+      statusEl.innerHTML = '<div class="status-bar err">' + escapeHtml(e.message) + '</div>';
+    }
+  });
+
+  document.getElementById('torrent-btn').addEventListener('click', async () => {
+    const file = document.getElementById('torrent-file').files[0];
+    if (!file) { toast('请选择 .torrent 文件', 'err'); return; }
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const data = await call('/torrent/upload', { method: 'POST', body: fd });
+      toast('种子已加入: ' + data.gid, 'ok');
+      setTimeout(() => loadTasks(), 300);
+      document.querySelector('.tab[data-tab=tasks]').click();
+    } catch (e) {
+      toast('上传失败: ' + e.message, 'err');
+    }
+  });
+
+  // --- ed2k tools ---
+  document.getElementById('ed2k-parse-btn').addEventListener('click', async () => {
+    const url = document.getElementById('ed2k-url').value.trim();
+    const out = document.getElementById('ed2k-parse-result');
+    if (!url) { out.textContent = '请输入 ed2k 链接'; return; }
+    try {
+      const data = await call('/ed2k/parse', { method: 'POST', body: { url } });
+      out.textContent = JSON.stringify(data, null, 2);
+    } catch (e) { out.textContent = '错误: ' + e.message; }
+  });
+
+  document.getElementById('ed2k-hash-btn').addEventListener('click', async () => {
+    const file = document.getElementById('ed2k-hash-file').files[0];
+    const out = document.getElementById('ed2k-hash-result');
+    if (!file) { out.textContent = '请选择文件'; return; }
+    out.textContent = '计算中…';
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const data = await call('/ed2k/hash', { method: 'POST', body: fd });
+      out.textContent = JSON.stringify({ hash: data.hash, chunkSize: data.chunkSize, algorithm: data.algorithm }, null, 2);
+    } catch (e) { out.textContent = '错误: ' + e.message; }
+  });
+
+  document.getElementById('ed2k-make-btn').addEventListener('click', async () => {
+    const file = document.getElementById('ed2k-make-file').files[0];
+    const scheme = document.getElementById('ed2k-scheme').value;
+    const out = document.getElementById('ed2k-make-result');
+    if (!file) { out.textContent = '请选择文件'; return; }
+    out.textContent = '计算中…';
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const data = await call('/ed2k/make', { method: 'POST', body: fd });
+      out.textContent = JSON.stringify(data, null, 2);
+    } catch (e) { out.textContent = '错误: ' + e.message; }
+  });
+
+  // --- Boot ---
+  ensureApiKey().then(() => {
+    refreshEngine();
+    loadTasks();
+    startAutoRefresh();
+  });
+})();
+</script>
+</body>
+</html>
